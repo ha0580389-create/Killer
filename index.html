@@ -997,7 +997,8 @@ html, body {
             BEST: <span id="menu-best-score">0</span>
           </div>
           <button class="btn btn-sm" id="btn-fullscreen">FULLSCREEN</button>
-          <button class="btn btn-sm" id="btn-open-settings">SETTINGS</button>        </div>
+          <button class="btn btn-sm" id="btn-open-settings">SETTINGS</button>
+        </div>
       </div>
 
       <div class="menu-main">
@@ -1996,7 +1997,8 @@ html, body {
     }
   }
 
-  // =========================================================================  // 7. MISSIONS SELECTION UI
+  // =========================================================================
+  // 7. MISSIONS SELECTION UI
   // =========================================================================
   function renderMissions() {
     $('missions-credits').textContent = SAVE.credits;
@@ -2995,7 +2997,8 @@ html, body {
         e.y += (dirY + dirX * weave) * e.spd * dt;
       } else if (e.ai === 'elite') {
         // Elite Mutant chases + fires crimson bio-bolt
-        e.x += dirX * e.spd * dt;        e.y += dirY * e.spd * dt;
+        e.x += dirX * e.spd * dt;
+        e.y += dirY * e.spd * dt;
         if (dist < 420 && e.specCd <= 0) {
           e.specCd = 2.8;
           enemyBullets.push({ x: e.x, y: e.y, vx: dirX * 420, vy: dirY * 420, r: 9, dmg: Math.round(e.dmg * 0.7), life: 1.5, color: '#ef4444', acid: false });
