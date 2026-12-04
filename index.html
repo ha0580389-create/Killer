@@ -41,21 +41,20 @@ html, body {
 #app-stage {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at center, #141820 0%, #050608 100%);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #050608;
+  overflow: hidden;
 }
 #game-frame {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   background: #090b0f;
   overflow: hidden;
-  box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(245, 158, 11, 0.25);
 }
 #game-canvas {
   display: block;
@@ -549,21 +548,31 @@ html, body {
 #hud-layer.active { display: block; }
 .hud-interactive { pointer-events: auto; }
 
-.hud-tl {
+/* Unified Non-Overlapping HUD Top Bar */
+.hud-topbar {
   position: absolute;
-  top: 10px;
-  left: 12px;
+  top: max(6px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.hud-tl {
   display: flex;
   align-items: center;
-  gap: 9px;
-  background: rgba(8, 11, 16, 0.8);
+  gap: 7px;
+  background: rgba(8, 11, 16, 0.82);
   border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: 9px;
-  padding: 6px 10px 6px 6px;
+  border-radius: 8px;
+  padding: 4px 8px 4px 4px;
+  flex-shrink: 0;
 }
-.hud-tl img { width: 42px; height: 42px; border-radius: 6px; border: 1px solid var(--accent); object-fit: cover; }
-.hud-bars { display: flex; flex-direction: column; gap: 4px; width: 165px; }
-.hud-bar-wrap { position: relative; height: 13px; background: rgba(0, 0, 0, 0.7); border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); }
+.hud-tl img { width: clamp(28px, 7vh, 42px); height: clamp(28px, 7vh, 42px); border-radius: 5px; border: 1px solid var(--accent); object-fit: cover; }
+.hud-bars { display: flex; flex-direction: column; gap: 3px; width: clamp(96px, 16vw, 156px); }
+.hud-bar-wrap { position: relative; height: clamp(9px, 2.2vh, 13px); background: rgba(0, 0, 0, 0.72); border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); }
 .hud-bar-fill { height: 100%; transition: width 0.12s ease; }
 .hud-bar-hp { background: linear-gradient(90deg, #dc2626, #22c55e); }
 .hud-bar-armor { background: linear-gradient(90deg, #0284c7, #38bdf8); }
@@ -574,74 +583,76 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
+  font-size: clamp(7px, 1.5vh, 9px);
   font-weight: 900;
   color: #fff;
-  text-shadow: 0 1px 3px #000;
-  letter-spacing: 0.5px;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
 }
 
 .hud-tc {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  max-width: 44%;
 }
 .wave-pill {
   background: rgba(8, 11, 16, 0.84);
   border: 1px solid rgba(245, 158, 11, 0.45);
   border-radius: 7px;
-  padding: 5px 14px;
+  padding: 4px 10px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 11px;
+  justify-content: center;
+  gap: clamp(6px, 1.2vw, 12px);
+  font-size: clamp(9px, 1.9vh, 11px);
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
 }
-.wave-pill .w-mission { color: var(--accent-bright); }
+.wave-pill .w-mission { color: var(--accent-bright); overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 .wave-pill .w-rem { color: #fca5a5; }
 .boss-bar-box {
   display: none;
-  width: 340px;
+  width: min(320px, 95%);
   background: rgba(15, 6, 8, 0.9);
   border: 1px solid #ef4444;
   border-radius: 7px;
-  padding: 5px 10px;
-  box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+  padding: 4px 8px;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
 }
 .boss-bar-box.show { display: block; }
-.boss-bar-top { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; color: #fecaca; letter-spacing: 1.2px; margin-bottom: 3px; }
-.boss-bar-track { height: 10px; background: rgba(0, 0, 0, 0.8); border-radius: 4px; overflow: hidden; }
+.boss-bar-top { display: flex; justify-content: space-between; font-size: clamp(8px, 1.7vh, 10px); font-weight: 900; color: #fecaca; letter-spacing: 1px; margin-bottom: 2px; }
+.boss-bar-track { height: 8px; background: rgba(0, 0, 0, 0.8); border-radius: 4px; overflow: hidden; }
 .boss-bar-fill { height: 100%; background: linear-gradient(90deg, #991b1b, #ef4444, #f97316); width: 100%; transition: width 0.1s; }
 
 .hud-tr {
-  position: absolute;
-  top: 10px;
-  right: 12px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .hud-score-box {
   background: rgba(8, 11, 16, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  padding: 5px 10px;
+  border-radius: 7px;
+  padding: 4px 8px;
   text-align: right;
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: clamp(9px, 1.8vh, 11px);
+  line-height: 1.25;
+  white-space: nowrap;
 }
 .hud-score-box .cr { color: var(--accent-bright); font-weight: 900; }
-.hud-score-box .ks { color: var(--cyan); font-weight: 800; font-size: 10px; }
+.hud-score-box .ks { color: var(--cyan); font-weight: 800; font-size: clamp(8px, 1.6vh, 10px); }
 .btn-pause-hud {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
+  width: clamp(30px, 7vh, 38px);
+  height: clamp(30px, 7vh, 38px);
+  border-radius: 7px;
   background: rgba(12, 16, 24, 0.88);
   border: 1px solid rgba(245, 158, 11, 0.45);
   color: #fff;
@@ -654,102 +665,109 @@ html, body {
 /* Active Power-Up Strip */
 #powerup-strip {
   position: absolute;
-  top: 68px;
-  left: 12px;
+  top: clamp(48px, 13vh, 68px);
+  left: max(8px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-width: 210px;
+  gap: 3px;
+  max-width: 170px;
 }
 .pu-pill {
   background: rgba(10, 14, 22, 0.86);
   border: 1px solid var(--accent);
   border-radius: 5px;
-  padding: 3px 8px;
-  font-size: 10px;
+  padding: 2px 7px;
+  font-size: clamp(8px, 1.6vh, 10px);
   font-weight: 800;
   color: #fef08a;
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
-/* Weapon Slots Bar (Bottom Center) */
+/* Weapon Slots Bar (Bottom Center — Clear of Joysticks & Radial Wheel) */
 .hud-weapons {
   position: absolute;
-  bottom: 12px;
-  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 44%;
   transform: translateX(-50%);
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 .hud-wslot {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: rgba(10, 14, 20, 0.86);
   border: 1.5px solid rgba(255, 255, 255, 0.2);
-  border-radius: 9px;
-  padding: 5px 10px;
-  min-width: 158px;
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-width: clamp(104px, 15vw, 152px);
   cursor: pointer;
   transition: border-color 0.12s, background 0.12s;
 }
 .hud-wslot.active {
   border-color: var(--accent-bright);
   background: rgba(38, 28, 12, 0.92);
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
 }
-.hud-wslot img { width: 58px; height: 28px; object-fit: contain; }
-.hud-wslot .wdet { display: flex; flex-direction: column; line-height: 1.15; }
-.hud-wslot .wdet .wn { font-size: 10px; font-weight: 800; color: #fff; }
-.hud-wslot .wdet .wa { font-size: 12px; font-weight: 900; color: var(--accent-bright); }
-.hud-wslot .wdet .wk { font-size: 9px; color: var(--muted); }
+.hud-wslot img { width: clamp(36px, 6vw, 54px); height: clamp(20px, 4vh, 28px); object-fit: contain; }
+.hud-wslot .wdet { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.hud-wslot .wdet .wn { font-size: clamp(8px, 1.7vh, 10px); font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78px; }
+.hud-wslot .wdet .wa { font-size: clamp(10px, 2vh, 12px); font-weight: 900; color: var(--accent-bright); }
+.hud-wslot .wdet .wk { display: none; }
 
-/* Mobile Dual-Thumb Controls */
+/* Responsive Dual-Thumb Joysticks */
 .joy-zone {
   position: absolute;
-  bottom: 14px;
-  width: 138px;
-  height: 138px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: clamp(86px, 25vh, 134px);
+  height: clamp(86px, 25vh, 134px);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0%, rgba(10, 14, 20, 0.45) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.2);
   touch-action: none;
 }
-#joy-move { left: 20px; }
-#joy-aim { right: 20px; border-color: rgba(245, 158, 11, 0.38); }
+#joy-move { left: max(14px, env(safe-area-inset-left)); }
+#joy-aim {
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  border-color: rgba(245, 158, 11, 0.48);
+}
 .joy-knob {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 52px;
-  height: 52px;
-  margin-left: -26px;
-  margin-top: -26px;
+  width: 38%;
+  height: 38%;
+  margin-left: -19%;
+  margin-top: -19%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(245, 158, 11, 0.9), rgba(146, 64, 14, 0.85));
+  background: radial-gradient(circle at 35% 35%, rgba(245, 158, 11, 0.92), rgba(146, 64, 14, 0.85));
   border: 2px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
   pointer-events: none;
 }
 #joy-move .joy-knob { background: radial-gradient(circle at 35% 35%, rgba(148, 163, 184, 0.9), rgba(51, 65, 85, 0.88)); }
 
+/* PUBG-Style Radial Arc Action Wheel Around Fire Button */
 .action-cluster {
   position: absolute;
-  right: 168px;
-  bottom: 14px;
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: clamp(190px, 48vh, 260px);
+  height: clamp(190px, 48vh, 260px);
+  pointer-events: none;
 }
 .act-btn {
-  position: relative;
-  width: 56px;
-  height: 56px;
+  position: absolute;
+  --sz: clamp(38px, 11vh, 54px);
+  --rad: clamp(78px, 23vh, 112px);
+  width: var(--sz);
+  height: var(--sz);
   border-radius: 50%;
-  background: rgba(10, 14, 20, 0.72);
-  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 14, 20, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.3);
   padding: 2px;
   display: flex;
   align-items: center;
@@ -757,9 +775,37 @@ html, body {
   cursor: pointer;
   overflow: hidden;
   touch-action: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
   transition: transform 0.1s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
+/* Center Fire Button sits neatly above-left of Aim Joystick OR as center anchor of the radial arc */
+.act-btn.fire-btn {
+  --fsz: clamp(54px, 15.5vh, 74px);
+  width: var(--fsz);
+  height: var(--fsz);
+  right: calc(clamp(86px, 25vh, 134px) * 0.5 - var(--fsz) * 0.5);
+  bottom: calc(clamp(86px, 25vh, 134px) * 0.5 - var(--fsz) * 0.5);
+  border-color: rgba(251, 146, 60, 0.9);
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.58);
+  display: none; /* Aim Joystick center is the thumb anchor; Fire button sits at arc-core left of Aim Joy */
+}
+/* Clean Radial Arc positioning anchored around the Aim/Fire Hub (bottom-right corner) */
+#btn-act-fire {
+  display: flex;
+  --fsz: clamp(50px, 14.5vh, 68px);
+  width: var(--fsz);
+  height: var(--fsz);
+  right: calc(clamp(86px, 25vh, 134px) + 12px);
+  bottom: 8px;
+}
+/* 5 Satellite Ability Icons arranged in a clean semicircular arc around Fire & Aim */
+#btn-act-reload  { right: calc(clamp(86px, 25vh, 134px) * 0.12); bottom: calc(clamp(86px, 25vh, 134px) + 14px); }
+#btn-act-dash    { right: calc(clamp(86px, 25vh, 134px) * 0.78); bottom: calc(clamp(86px, 25vh, 134px) + 18px); }
+#btn-act-grenade { right: calc(clamp(86px, 25vh, 134px) + 34px); bottom: calc(clamp(86px, 25vh, 134px) * 0.78); }
+#btn-act-shield  { right: calc(clamp(86px, 25vh, 134px) + 74px); bottom: calc(clamp(86px, 25vh, 134px) * 0.42); }
+#btn-act-adren   { right: calc(clamp(86px, 25vh, 134px) + 80px); bottom: 6px; }
+
 .act-btn img.act-ico {
   width: 100%;
   height: 100%;
@@ -770,17 +816,11 @@ html, body {
 }
 .act-btn:not(.on-cd) { animation: actReadyPulse 2.4s ease-in-out infinite; }
 @keyframes actReadyPulse {
-  0%, 100% { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), 0 0 0 0 rgba(251, 191, 36, 0); }
-  50% { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 12px 1px rgba(251, 191, 36, 0.28); }
+  0%, 100% { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), 0 0 0 0 rgba(251, 191, 36, 0); }
+  50% { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75), 0 0 11px 1px rgba(251, 191, 36, 0.3); }
 }
 .act-btn:active, .act-btn.pressed { transform: scale(0.9); border-color: var(--accent-bright); }
 .act-btn:active img.act-ico, .act-btn.pressed img.act-ico { filter: brightness(1.3); }
-.act-btn.fire-btn {
-  width: 72px;
-  height: 72px;
-  border-color: rgba(251, 146, 60, 0.85);
-  box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
-}
 .act-btn.reloading img.act-ico { animation: spinReload 0.9s linear infinite; }
 @keyframes spinReload { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .act-btn .cd-mask {
@@ -790,13 +830,59 @@ html, body {
   display: none;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: clamp(12px, 3vh, 16px);
   font-weight: 900;
   color: #fde047;
   text-shadow: 0 2px 6px #000;
 }
 .act-btn.on-cd { animation: none; border-color: rgba(255, 255, 255, 0.15); }
 .act-btn.on-cd .cd-mask { display: flex; }
+
+/* Compact Mobile Landscape Media Queries (Short Viewports <= 480px height) */
+@media (max-height: 500px) {
+  #screen-menu { padding: 10px 16px; }
+  .survivor-pill { padding: 3px 8px 3px 4px; gap: 7px; }
+  .survivor-pill img { width: 30px; height: 30px; }
+  .survivor-meta .name { font-size: 10px; }
+  .survivor-meta .lvl { font-size: 9px; }
+  .stat-chip { padding: 4px 8px; font-size: 11px; }
+  .stat-chip img { width: 15px; height: 15px; }
+  .menu-main { padding: 4px 0 2px; gap: 12px; align-items: center; }
+  .title-col { gap: 7px; max-width: 56%; }
+  .badge-edition { font-size: 8px; padding: 2px 7px; letter-spacing: 1.4px; }
+  .game-logo { font-size: clamp(22px, 6.2vh, 34px); }
+  .menu-tagline { font-size: 10px; line-height: 1.3; max-width: 340px; }
+  .menu-actions { gap: 6px; margin-top: 2px; }
+  .btn { padding: 7px 12px; font-size: 10px; letter-spacing: 0.7px; }
+  .btn-sm { padding: 4px 8px; font-size: 9px; }
+  .loadout-preview { padding: 8px 10px; gap: 5px; width: 250px; }
+  .loadout-preview h4 { font-size: 9px; }
+  .loadout-slot-mini { padding: 4px 7px; gap: 7px; }
+  .loadout-slot-mini img { width: 52px; height: 24px; }
+  .loadout-slot-mini .slot-tag { font-size: 8px; }
+  .loadout-slot-mini .wname { font-size: 10px; }
+  .loadout-slot-mini .wmeta { font-size: 9px; }
+  .sub-header { padding: 7px 12px; }
+  .sub-header h2 { font-size: 13px; }
+  .sub-body { padding: 8px 12px; }
+  .missions-layout { gap: 6px; margin-bottom: 8px; }
+  .mission-thumb { height: 54px; }
+  .mission-info { padding: 5px; }
+  .mission-info h4 { font-size: 10px; }
+  .mission-info p { font-size: 8px; }
+  .mission-brief { padding: 8px 10px; gap: 8px; }
+  .diff-btn { padding: 4px 8px; font-size: 9px; }
+  .weapon-card { padding: 5px; }
+  .weapon-card .w-img-wrap { height: 34px; }
+  .weapon-card img { max-height: 30px; }
+  .inspector-art { height: 58px; }
+  .inspector-art img { max-height: 48px; }
+  .modal-card { padding: 12px 16px; gap: 8px; }
+  .modal-card h2 { font-size: 17px; }
+  #banner-toast { padding: 5px 28px; top: 24%; }
+  #banner-toast h3 { font-size: 14px; }
+  #banner-toast p { font-size: 9px; }
+}
 
 /* Tactical Banner */
 #banner-toast {
@@ -911,8 +997,7 @@ html, body {
             BEST: <span id="menu-best-score">0</span>
           </div>
           <button class="btn btn-sm" id="btn-fullscreen">FULLSCREEN</button>
-          <button class="btn btn-sm" id="btn-open-settings">SETTINGS</button>
-        </div>
+          <button class="btn btn-sm" id="btn-open-settings">SETTINGS</button>        </div>
       </div>
 
       <div class="menu-main">
@@ -1049,49 +1134,51 @@ html, body {
 
     <!-- IN-GAME HUD -->
     <div id="hud-layer">
-      <div class="hud-tl">
-        <img id="hud-portrait" alt="Survivor">
-        <div class="hud-bars">
-          <div class="hud-bar-wrap">
-            <div class="hud-bar-fill hud-bar-hp" id="hud-hp-fill" style="width:100%"></div>
-            <div class="hud-bar-txt" id="hud-hp-txt">100 / 100 HP</div>
-          </div>
-          <div class="hud-bar-wrap" style="height:10px">
-            <div class="hud-bar-fill hud-bar-armor" id="hud-armor-fill" style="width:50%"></div>
-            <div class="hud-bar-txt" id="hud-armor-txt">50 ARMOR</div>
-          </div>
-          <div class="hud-bar-wrap" style="height:8px">
-            <div class="hud-bar-fill hud-bar-xp" id="hud-xp-fill" style="width:0%"></div>
-            <div class="hud-bar-txt" id="hud-xp-txt">LVL 1</div>
+      <div class="hud-topbar">
+        <div class="hud-tl">
+          <img id="hud-portrait" alt="Survivor">
+          <div class="hud-bars">
+            <div class="hud-bar-wrap">
+              <div class="hud-bar-fill hud-bar-hp" id="hud-hp-fill" style="width:100%"></div>
+              <div class="hud-bar-txt" id="hud-hp-txt">100 / 100 HP</div>
+            </div>
+            <div class="hud-bar-wrap">
+              <div class="hud-bar-fill hud-bar-armor" id="hud-armor-fill" style="width:50%"></div>
+              <div class="hud-bar-txt" id="hud-armor-txt">50 ARMOR</div>
+            </div>
+            <div class="hud-bar-wrap">
+              <div class="hud-bar-fill hud-bar-xp" id="hud-xp-fill" style="width:0%"></div>
+              <div class="hud-bar-txt" id="hud-xp-txt">LVL 1</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="hud-tc">
-        <div class="wave-pill">
-          <span class="w-mission" id="hud-mission-name">MILITARY BASE</span>
-          <span id="hud-wave-txt">WAVE 1 / 3</span>
-          <span class="w-rem" id="hud-rem-txt">HOSTILES: 12</span>
-        </div>
-        <div class="boss-bar-box" id="boss-bar-box">
-          <div class="boss-bar-top">
-            <span id="boss-name-txt">IRON JUGGERNAUT</span>
-            <span id="boss-phase-txt">PHASE 1</span>
+        <div class="hud-tc">
+          <div class="wave-pill">
+            <span class="w-mission" id="hud-mission-name">MILITARY BASE</span>
+            <span id="hud-wave-txt">W 1/3</span>
+            <span class="w-rem" id="hud-rem-txt">12</span>
           </div>
-          <div class="boss-bar-track">
-            <div class="boss-bar-fill" id="boss-hp-fill"></div>
+          <div class="boss-bar-box" id="boss-bar-box">
+            <div class="boss-bar-top">
+              <span id="boss-name-txt">IRON JUGGERNAUT</span>
+              <span id="boss-phase-txt">PHASE 1</span>
+            </div>
+            <div class="boss-bar-track">
+              <div class="boss-bar-fill" id="boss-hp-fill"></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="hud-tr">
-        <div class="hud-score-box">
-          <div class="cr"><span id="hud-credits">0</span> CR</div>
-          <div class="ks">SCORE: <span id="hud-score">0</span> • STREAK: <span id="hud-streak">0</span></div>
+        <div class="hud-tr">
+          <div class="hud-score-box">
+            <div class="cr"><span id="hud-credits">0</span> CR</div>
+            <div class="ks">S:<span id="hud-score">0</span> • K:<span id="hud-streak">0</span></div>
+          </div>
+          <button class="btn-pause-hud hud-interactive" id="btn-hud-pause" title="Pause">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
         </div>
-        <button class="btn-pause-hud hud-interactive" id="btn-hud-pause" title="Pause">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
       </div>
 
       <div id="powerup-strip"></div>
@@ -1702,6 +1789,22 @@ html, body {
   const $ = id => document.getElementById(id);
   const canvas = $('game-canvas');
   const ctx = canvas.getContext('2d');
+  let VIEW_W = 1280, VIEW_H = 720;
+
+  function resizeViewport() {
+    const fw = Math.max(320, window.innerWidth);
+    const fh = Math.max(200, window.innerHeight);
+    const aspect = fw / fh;
+    VIEW_H = 720;
+    VIEW_W = Math.round(Math.max(960, Math.min(1680, VIEW_H * aspect)));
+    if (canvas.width !== VIEW_W || canvas.height !== VIEW_H) {
+      canvas.width = VIEW_W;
+      canvas.height = VIEW_H;
+    }
+  }
+  resizeViewport();
+  window.addEventListener('resize', resizeViewport);
+  window.addEventListener('orientationchange', () => setTimeout(resizeViewport, 120));
 
   let gameState = 'menu'; // menu | playing | paused | levelup | ended
   let selectedArmoryId = SAVE.loadout[0];
@@ -1893,8 +1996,7 @@ html, body {
     }
   }
 
-  // =========================================================================
-  // 7. MISSIONS SELECTION UI
+  // =========================================================================  // 7. MISSIONS SELECTION UI
   // =========================================================================
   function renderMissions() {
     $('missions-credits').textContent = SAVE.credits;
@@ -2040,8 +2142,8 @@ html, body {
       });
     }
 
-    cam.x = player.x - 640;
-    cam.y = player.y - 360;
+    cam.x = Math.max(0, Math.min(WORLD_W - VIEW_W, player.x - VIEW_W / 2));
+    cam.y = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H / 2));
     cam.shake = 0;
 
     $('modal-pause').classList.remove('active');
@@ -2702,8 +2804,8 @@ html, body {
     if (wantFire && player.fireCd <= 0) fireShot(false);
 
     // Camera Smooth Follow + Aim Look-Ahead
-    const targetCamX = Math.max(0, Math.min(WORLD_W - 1280, player.x - 640 + Math.cos(player.angle) * 75));
-    const targetCamY = Math.max(0, Math.min(WORLD_H - 720, player.y - 360 + Math.sin(player.angle) * 50));
+    const targetCamX = Math.max(0, Math.min(WORLD_W - VIEW_W, player.x - VIEW_W / 2 + Math.cos(player.angle) * 75));
+    const targetCamY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H / 2 + Math.sin(player.angle) * 50));
     cam.x += (targetCamX - cam.x) * Math.min(1, dt * 7);
     cam.y += (targetCamY - cam.y) * Math.min(1, dt * 7);
     cam.shake = Math.max(0, cam.shake - dt * 36);
@@ -2893,8 +2995,7 @@ html, body {
         e.y += (dirY + dirX * weave) * e.spd * dt;
       } else if (e.ai === 'elite') {
         // Elite Mutant chases + fires crimson bio-bolt
-        e.x += dirX * e.spd * dt;
-        e.y += dirY * e.spd * dt;
+        e.x += dirX * e.spd * dt;        e.y += dirY * e.spd * dt;
         if (dist < 420 && e.specCd <= 0) {
           e.specCd = 2.8;
           enemyBullets.push({ x: e.x, y: e.y, vx: dirX * 420, vy: dirY * 420, r: 9, dmg: Math.round(e.dmg * 0.7), life: 1.5, color: '#ef4444', acid: false });
@@ -2985,8 +3086,8 @@ html, body {
       if (f.life <= 0) floatTexts.splice(i, 1);
     }
     for (const w of weatherParticles) {
-      w.x = (w.x + w.vx * dt + 1280) % 1280;
-      w.y = (w.y + w.vy * dt + 720) % 720;
+      w.x = (w.x + w.vx * dt + VIEW_W) % VIEW_W;
+      w.y = (w.y + w.vy * dt + VIEW_H) % VIEW_H;
     }
 
     updateHudLive(activeBoss);
@@ -2996,9 +3097,9 @@ html, body {
   // 13. LAYERED 2D CANVAS RENDERER
   // =========================================================================
   function render() {
-    ctx.clearRect(0, 0, 1280, 720);
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
     if (!missionObj || !player) {
-      if (IMG.menu_bg.complete) ctx.drawImage(IMG.menu_bg, 0, 0, 1280, 720);
+      if (IMG.menu_bg.complete) ctx.drawImage(IMG.menu_bg, 0, 0, VIEW_W, VIEW_H);
       return;
     }
 
@@ -3240,11 +3341,11 @@ html, body {
     ctx.restore();
 
     // 11. Screen-Space Atmospheric Vignette, Fog, Weather & Damage Flash
-    const vig = ctx.createRadialGradient(640, 360, 260, 640, 360, 740);
+    const vig = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.36, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.62);
     vig.addColorStop(0, 'transparent');
     vig.addColorStop(1, `rgba(4, 6, 10, ${0.42 + missionObj.fogAlpha})`);
     ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
     for (const w of weatherParticles) {
       ctx.fillStyle = missionObj.weather === 'embers' ? `rgba(251,146,60,${w.a})`
@@ -3254,12 +3355,12 @@ html, body {
 
     if (player.hurtFlash > 0) {
       ctx.fillStyle = `rgba(220, 38, 38, ${player.hurtFlash * 1.1})`;
-      ctx.fillRect(0, 0, 1280, 720);
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
     if (player.adrenTimer > 0) {
       ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
       ctx.lineWidth = 10;
-      ctx.strokeRect(0, 0, 1280, 720);
+      ctx.strokeRect(0, 0, VIEW_W, VIEW_H);
     }
   }
 
@@ -3332,10 +3433,9 @@ html, body {
   function bindJoystick(zoneId, knobId, stateObj) {
     const zone = $(zoneId);
     const knob = $(knobId);
-    const maxR = 44;
-
     function updateFromClient(cx, cy) {
       const r = zone.getBoundingClientRect();
+      const maxR = r.width * 0.34;
       const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
       let dx = cx - ox, dy = cy - oy;
       const dist = Math.hypot(dx, dy);
@@ -3387,8 +3487,8 @@ html, body {
   // Desktop Mouse & Keyboard
   canvas.addEventListener('mousemove', e => {
     const r = canvas.getBoundingClientRect();
-    mouse.x = ((e.clientX - r.left) / r.width) * 1280;
-    mouse.y = ((e.clientY - r.top) / r.height) * 720;
+    mouse.x = ((e.clientX - r.left) / r.width) * VIEW_W;
+    mouse.y = ((e.clientY - r.top) / r.height) * VIEW_H;
     mouse.active = true;
   });
   canvas.addEventListener('mousedown', e => { if (e.button === 0 && gameState === 'playing') { AudioSys.init(); mouse.down = true; } });
