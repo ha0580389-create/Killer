@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'ASHFALL_NEXT_GENERATION/**'
+      - 'index.html'
       - '.github/workflows/deploy-ashfall.yml'
   workflow_dispatch:
 
@@ -28,10 +28,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Prepare website root
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
       - name: Upload game files
         uses: actions/upload-pages-artifact@v4
         with:
-          path: './ASHFALL_NEXT_GENERATION'
+          path: './_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
