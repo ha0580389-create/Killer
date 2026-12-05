@@ -997,8 +997,7 @@ html, body {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+  gap: 12px;  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
 }
 .modal-card h2 { font-size: 24px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-bright); }
 .perk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -1029,6 +1028,187 @@ html, body {
 }
 .summary-stat span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
 .summary-stat b { font-size: 16px; color: #fff; }
+
+/* Always-Visible Floating Side Fullscreen Icon (Outside & Inside Game) */
+#global-fs-fab {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9500;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.94), rgba(180, 83, 9, 0.94));
+  border: 2px solid #fef08a;
+  color: #0b0d10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.65), 0 4px 14px rgba(0, 0, 0, 0.8);
+  animation: fsPulse 2.2s ease-in-out infinite;
+  transition: opacity 0.2s, transform 0.15s;
+}
+#global-fs-fab:active { transform: translateY(-50%) scale(0.92); }
+#global-fs-fab.is-fs {
+  opacity: 0.35;
+  animation: none;
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+}
+@keyframes fsPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(245, 158, 11, 0.55), 0 4px 12px rgba(0,0,0,0.8); }
+  50% { box-shadow: 0 0 28px rgba(251, 191, 36, 0.95), 0 4px 14px rgba(0,0,0,0.85); }
+}
+
+/* Gold Coins Currency Pill */
+.stat-chip.gold {
+  border-color: rgba(250, 204, 21, 0.75);
+  background: linear-gradient(135deg, rgba(48, 34, 6, 0.94), rgba(20, 16, 8, 0.94));
+  color: #fde047;
+  cursor: pointer;
+}
+.stat-chip.gold .plus-tag {
+  background: #22c55e;
+  color: #052e16;
+  font-size: 11px;
+  font-weight: 900;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+}
+.badge-gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #090b0f; }
+
+/* Coin Store Grid */
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.store-pack {
+  position: relative;
+  background: linear-gradient(160deg, rgba(24, 30, 44, 0.96), rgba(12, 16, 24, 0.98));
+  border: 1.5px solid rgba(250, 204, 21, 0.38);
+  border-radius: 10px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.store-pack.featured {
+  border-color: #facc15;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.25);
+}
+.store-pack .ribbon {
+  position: absolute;
+  top: -8px;
+  background: linear-gradient(135deg, #facc15, #ea580c);
+  color: #0b0d10;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 10px;
+  letter-spacing: 0.8px;
+}
+.store-pack img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(250,204,21,0.45)); }
+.store-pack .amt { font-size: 18px; font-weight: 900; color: #fde047; }
+.store-pack .bonus { font-size: 10px; font-weight: 800; color: #4ade80; min-height: 14px; }
+.store-pack .pname { font-size: 11px; font-weight: 700; color: #e2e8f0; }
+
+/* Google Play Style Simulated Checkout Sheet */
+.gplay-card {
+  background: #141923;
+  border: 1.5px solid rgba(34, 197, 94, 0.65);
+  border-radius: 14px;
+  padding: 18px 22px;
+  width: min(410px, 90%);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 22px 60px rgba(0,0,0,0.92);
+}
+.gplay-hdr { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+.gplay-hdr span { font-size: 13px; font-weight: 900; color: #4ade80; letter-spacing: 0.8px; }
+.gplay-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+
+/* Custom HUD Drag-and-Drop Layout Editor */
+#hud-editor-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  background: rgba(6, 10, 16, 0.82);
+  backdrop-filter: blur(3px);
+}
+#hud-editor-overlay.active { display: block; }
+.hud-ed-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 17, 26, 0.96);
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 70;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 94%;
+}
+.hud-ed-bar span { font-size: 11px; font-weight: 800; color: var(--accent-bright); }
+.ed-draggable {
+  position: absolute;
+  border: 2px dashed rgba(251, 191, 36, 0.85);
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  text-shadow: 0 1px 4px #000;
+}
+.ed-draggable.rect { border-radius: 10px; }
+.ed-draggable.selected { border-style: solid; border-color: #22d3ee; background: rgba(34, 211, 238, 0.25); box-shadow: 0 0 18px rgba(34, 211, 238, 0.6); }
+.ed-draggable img { width: 76%; height: 76%; object-fit: contain; pointer-events: none; }
+
+/* Daily Contracts inside Profile */
+.contract-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+@media (max-height: 500px) {
+  .store-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .store-pack { padding: 7px 6px; gap: 3px; }
+  .store-pack img { width: 34px; height: 34px; }
+  .store-pack .amt { font-size: 13px; }
+  .store-pack .pname { font-size: 9px; }
+}
 </style>
 </head>
 <body>
@@ -1045,6 +1225,14 @@ html, body {
   <p>ASHFALL: LAST SIGNAL is engineered exclusively for horizontal 16:9 dual-thumb combat. Turn your device sideways to deploy.</p>
   <button class="btn btn-primary" id="btn-try-lock">Lock Landscape &amp; Fullscreen</button>
 </div>
+
+<!-- Always-Visible Floating Fullscreen Toggle (Works Outside & Inside Gameplay) -->
+<button id="global-fs-fab" title="Fullscreen Mode" aria-label="Fullscreen Mode">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+    <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+  </svg>
+</button>
 
 <div id="app-stage">
   <div id="game-frame">
@@ -1065,9 +1253,10 @@ html, body {
             <img id="menu-coin-icon" alt="Credits">
             <span id="menu-credits">450</span> CR
           </div>
-          <div class="stat-chip">
-            BEST: <span id="menu-best-score">0</span>
+          <div class="stat-chip gold" id="btn-open-store-chip" title="Gold Coin Store">
+            <span id="menu-gold">100</span> GC <span class="plus-tag">+</span>
           </div>
+          <div class="stat-chip">BEST: <span id="menu-best-score">0</span></div>
           <button class="btn btn-sm btn-primary" id="btn-fullscreen" title="Fullscreen">⛶ FULLSCREEN</button>
           <button class="btn btn-sm" id="btn-open-settings">SETTINGS</button>
         </div>
@@ -1081,6 +1270,7 @@ html, body {
           <div class="menu-actions">
             <button class="btn btn-primary" id="btn-play-missions">DEPLOY MISSION</button>
             <button class="btn btn-cyan" id="btn-open-armory">WEAPON ARMORY</button>
+            <button class="btn" id="btn-open-store" style="border-color:#facc15;color:#fde047">COIN STORE</button>
             <button class="btn" id="btn-open-profile-2">SURVIVOR BASE</button>
           </div>
         </div>
@@ -1121,6 +1311,9 @@ html, body {
           <div class="stat-chip credits">
             <img id="armory-coin-icon" alt="Credits">
             <span id="armory-credits">0</span> CR
+          </div>
+          <div class="stat-chip gold" id="btn-armory-store">
+            <span id="armory-gold">0</span> GC <span class="plus-tag">+</span>
           </div>
           <div class="stat-chip" style="font-size:11px">
             S1: <span id="armory-s1-lbl" style="color:#fbbf24"></span> &nbsp;|&nbsp; S2: <span id="armory-s2-lbl" style="color:#22d3ee"></span>
@@ -1197,9 +1390,11 @@ html, body {
               <button class="btn btn-sm" id="set-assist-btn">ON</button>
             </div>
             <div class="setting-row">
-              <span>Controls Guide</span>
-              <span style="font-size:10px;color:#9ca3af;text-align:right">Mobile: Dual Joysticks + Action Buttons<br>Desktop: WASD, Mouse, R, 1/2, Space, G, E, F</span>
+              <span>Custom Button Positions</span>
+              <button class="btn btn-sm btn-cyan" id="btn-open-hud-editor">CUSTOMIZE HUD</button>
             </div>
+            <h3 style="margin-top:4px">DAILY CONTRACTS</h3>
+            <div id="contracts-list" style="display:flex;flex-direction:column;gap:6px"></div>
             <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1)">
               <span style="font-size:11px;color:#9ca3af">LocalStorage Auto-Save Active</span>
               <button class="btn btn-sm btn-danger" id="btn-reset-save">RESET PROGRESS</button>
@@ -1208,6 +1403,60 @@ html, body {
         </div>
       </div>
     </section>
+
+    <!-- GOLD COIN STORE (PLAY STORE TOP-UP) -->
+    <section id="screen-store" class="screen">
+      <div class="sub-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn btn-sm" id="btn-store-back">BACK</button>
+          <h2>GOLD COIN STORE • PLAY TOP-UP</h2>
+        </div>
+        <div class="currency-bar">
+          <div class="stat-chip credits"><span id="store-credits">0</span> CR</div>
+          <div class="stat-chip gold"><span id="store-gold">0</span> GC</div>
+        </div>
+      </div>
+      <div class="sub-body" style="display:flex;flex-direction:column;gap:12px">
+        <div class="store-grid" id="store-packs-grid"></div>
+        <div class="mission-brief" style="padding:10px 14px">
+          <div>
+            <div style="font-size:12px;font-weight:900;color:#4ade80">DAILY FREE SUPPLY DROP</div>
+            <p style="font-size:11px;color:#cbd5e1">Claim free Gold Coins &amp; Credits to test pro weapons in the Armory right away.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-claim-free-gc">CLAIM +120 GC &amp; +200 CR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULATED GOOGLE PLAY CHECKOUT MODAL -->
+    <div class="modal-overlay" id="modal-gplay">
+      <div class="gplay-card">
+        <div class="gplay-hdr">
+          <span>GOOGLE PLAY • IN-APP PURCHASE</span>
+          <button class="btn btn-sm" id="btn-gplay-cancel">✕</button>
+        </div>
+        <div class="gplay-row"><b id="gp-item-name" style="color:#fff">Elite Pack</b><b id="gp-item-price" style="color:#4ade80">$2.99</b></div>
+        <div class="gplay-row" style="font-size:11px;color:#9ca3af"><span>ASHFALL: LAST SIGNAL</span><span id="gp-item-gc" style="color:#fde047;font-weight:800">+440 GC</span></div>
+        <div style="font-size:10px;color:#94a3b8;background:rgba(255,255,255,0.04);padding:8px;border-radius:6px">
+          Simulated Play Store Sandbox: No real money is charged. Tap 1-Tap Buy to credit your account instantly.
+        </div>
+        <button class="btn btn-primary" id="btn-gplay-confirm" style="width:100%">1-TAP BUY NOW</button>
+      </div>
+    </div>
+
+    <!-- CUSTOM HUD LAYOUT DRAG-AND-DROP EDITOR -->
+    <div id="hud-editor-overlay">
+      <div class="hud-ed-bar">
+        <span>DRAG BUTTONS TO REPOSITION</span>
+        <label style="font-size:11px;color:#e2e8f0;display:flex;align-items:center;gap:5px">SIZE
+          <input type="range" id="ed-scale-slider" min="75" max="135" value="100" style="width:90px;accent-color:#fbbf24">
+        </label>
+        <button class="btn btn-sm btn-primary" id="btn-ed-save">SAVE LAYOUT</button>
+        <button class="btn btn-sm btn-danger" id="btn-ed-reset">RESET DEFAULT</button>
+        <button class="btn btn-sm" id="btn-ed-cancel">CANCEL</button>
+      </div>
+      <div id="hud-editor-stage" style="position:absolute;inset:0"></div>
+    </div>
 
     <!-- IN-GAME HUD -->
     <div id="hud-layer">
@@ -1267,7 +1516,7 @@ html, body {
       <div id="powerup-strip"></div>
 
       <!-- 2-Slot Weapon Switcher -->
-      <div class="hud-weapons hud-interactive">
+      <div class="hud-weapons hud-interactive" id="hud-weapons-bar">
         <div class="hud-wslot active" id="hud-slot-0">
           <img id="hud-s0-img" alt="Primary">
           <div class="wdet">
@@ -1378,38 +1627,38 @@ html, body {
       dmg: 34, rpm: 420, mag: 30, reserve: 240, reload: 1.5, range: 820, spread: 0.03, pellets: 1, burst: 3,
       speed: 1180, recoil: 3.2, ammoType: '5.56mm HV', behavior: 'bullet', color: '#93c5fd',
       desc: 'Precision 3-round burst rifle with high critical hit potential.' },
-    { id: 'heavy_shotgun', name: 'M870 Heavy Shotgun', cat: 'Shotgun', img: 'wpn_heavy_shotgun', price: 540,
+    { id: 'heavy_shotgun', name: 'M870 Heavy Shotgun', cat: 'Shotgun', img: 'wpn_heavy_shotgun', price: 540, currency: 'cr',
       dmg: 22, rpm: 82, mag: 8, reserve: 72, reload: 2.0, range: 390, spread: 0.28, pellets: 7,
       speed: 880, recoil: 9.5, ammoType: '12G Buck', behavior: 'pellet', color: '#fb923c',
       desc: 'Devastating 7-pellet pump action blast that shreds Brutes up close.' },
-    { id: 'tac_shotgun', name: 'M4 Tactical Shotgun', cat: 'Auto Shotgun', img: 'wpn_tac_shotgun', price: 780,
-      dmg: 19, rpm: 195, mag: 10, reserve: 90, reload: 1.85, range: 410, spread: 0.25, pellets: 6,
-      speed: 900, recoil: 7.5, ammoType: '12G Magnum', behavior: 'pellet', color: '#f97316',
-      desc: 'Semi-automatic combat shotgun delivering relentless close-quarters firepower.' },
-    { id: 'sniper', name: 'AWM Sniper Rifle', cat: 'Sniper', img: 'wpn_sniper', price: 890,
-      dmg: 155, rpm: 62, mag: 6, reserve: 54, reload: 2.1, range: 1150, spread: 0.008, pellets: 1, pierce: 3,
-      speed: 1650, recoil: 11, ammoType: '.338 Lapua', behavior: 'sniper', color: '#fef08a',
-      desc: 'Armor-piercing precision rifle that punches cleanly through 3 infected.' },
-    { id: 'lmg', name: 'M249 Heavy LMG', cat: 'Machine Gun', img: 'wpn_lmg', price: 1050,
-      dmg: 31, rpm: 680, mag: 80, reserve: 400, reload: 2.7, range: 780, spread: 0.10, pellets: 1,
-      speed: 1060, recoil: 4.2, ammoType: '5.56 Belt', behavior: 'bullet', color: '#f59e0b',
-      desc: 'Belt-fed suppression monster built to hold choke points against hordes.' },
-    { id: 'flamethrower', name: 'M2 Incinerator', cat: 'Special', img: 'wpn_flamethrower', price: 1180,
-      dmg: 16, rpm: 900, mag: 90, reserve: 450, reload: 2.3, range: 330, spread: 0.24, pellets: 2,
-      speed: 520, recoil: 1.5, ammoType: 'Napalm', behavior: 'flame', color: '#f97316',
+    { id: 'tac_shotgun', name: 'M4 Tactical Shotgun', cat: 'PRO Auto Shotgun', img: 'wpn_tac_shotgun', price: 180, currency: 'gc',
+      dmg: 21, rpm: 205, mag: 10, reserve: 96, reload: 1.8, range: 420, spread: 0.24, pellets: 6,
+      speed: 920, recoil: 7.2, ammoType: '12G Magnum', behavior: 'pellet', color: '#f97316',
+      desc: 'Pro-grade semi-automatic combat shotgun for relentless close-quarters dominance.' },
+    { id: 'sniper', name: 'AWM Sniper Rifle', cat: 'PRO Sniper', img: 'wpn_sniper', price: 260, currency: 'gc',
+      dmg: 165, rpm: 64, mag: 6, reserve: 60, reload: 2.0, range: 1180, spread: 0.008, pellets: 1, pierce: 3,
+      speed: 1680, recoil: 11, ammoType: '.338 Lapua', behavior: 'sniper', color: '#fef08a',
+      desc: 'Armor-piercing precision sniper rifle that punches cleanly through 3 infected.' },
+    { id: 'lmg', name: 'M249 Heavy LMG', cat: 'PRO Machine Gun', img: 'wpn_lmg', price: 340, currency: 'gc',
+      dmg: 33, rpm: 700, mag: 85, reserve: 425, reload: 2.6, range: 800, spread: 0.095, pellets: 1,
+      speed: 1080, recoil: 4.0, ammoType: '5.56 Belt', behavior: 'bullet', color: '#f59e0b',
+      desc: 'Belt-fed suppression monster built to hold choke points against massive hordes.' },
+    { id: 'flamethrower', name: 'M2 Incinerator', cat: 'PRO Special', img: 'wpn_flamethrower', price: 420, currency: 'gc',
+      dmg: 18, rpm: 920, mag: 95, reserve: 475, reload: 2.2, range: 350, spread: 0.24, pellets: 2,
+      speed: 540, recoil: 1.5, ammoType: 'Napalm', behavior: 'flame', color: '#f97316',
       desc: 'Projects a roaring stream of clinging napalm that ignites entire swarms.' },
-    { id: 'grenade_launcher', name: 'M32 Rotary Launcher', cat: 'Explosive', img: 'wpn_grenade_launcher', price: 1420,
-      dmg: 125, rpm: 105, mag: 6, reserve: 48, reload: 2.4, range: 640, spread: 0.05, pellets: 1, blast: 125,
-      speed: 680, recoil: 8.5, ammoType: '40mm HE', behavior: 'grenade', color: '#ef4444',
+    { id: 'grenade_launcher', name: 'M32 Rotary Launcher', cat: 'PRO Explosive', img: 'wpn_grenade_launcher', price: 520, currency: 'gc',
+      dmg: 138, rpm: 110, mag: 6, reserve: 54, reload: 2.3, range: 660, spread: 0.05, pellets: 1, blast: 135,
+      speed: 700, recoil: 8.5, ammoType: '40mm HE', behavior: 'grenade', color: '#ef4444',
       desc: 'Fires 40mm high-explosive shells that obliterate clustered infected.' },
-    { id: 'rocket_launcher', name: 'RPG-7 Warhead', cat: 'Heavy Launcher', img: 'wpn_rocket_launcher', price: 1850,
-      dmg: 260, rpm: 48, mag: 3, reserve: 24, reload: 2.8, range: 920, spread: 0.02, pellets: 1, blast: 175,
-      speed: 780, recoil: 13, ammoType: '85mm HEAT', behavior: 'rocket', color: '#ff5500',
-      desc: 'Anti-armor warhead launcher capable of staggering bosses and clearing lanes.' },
-    { id: 'plasma', name: 'X-99 Plasma Rifle', cat: 'Experimental', img: 'wpn_plasma', price: 2400,
-      dmg: 68, rpm: 440, mag: 40, reserve: 320, reload: 1.7, range: 900, spread: 0.025, pellets: 1, blast: 52, pierce: 1,
-      speed: 1320, recoil: 2.8, ammoType: 'Plasma Cell', behavior: 'plasma', color: '#22d3ee',
-      desc: 'Prototype directed-energy rifle firing superheated cyan plasma bolts with splash.' }
+    { id: 'plasma', name: 'X-99 Plasma Rifle', cat: 'PRO Experimental', img: 'wpn_plasma', price: 680, currency: 'gc',
+      dmg: 74, rpm: 455, mag: 44, reserve: 352, reload: 1.65, range: 920, spread: 0.025, pellets: 1, blast: 58, pierce: 1,
+      speed: 1350, recoil: 2.6, ammoType: 'Plasma Cell', behavior: 'plasma', color: '#22d3ee',
+      desc: 'Prototype directed-energy rifle firing superheated cyan plasma bolts with splash.' },
+    { id: 'rocket_launcher', name: 'RPG-7 Warhead', cat: 'LEGENDARY Heavy', img: 'wpn_rocket_launcher', price: 850, currency: 'gc',
+      dmg: 320, rpm: 52, mag: 4, reserve: 32, reload: 2.6, range: 980, spread: 0.018, pellets: 1, blast: 195,
+      speed: 820, recoil: 13, ammoType: '85mm HEAT', behavior: 'rocket', color: '#ff5500',
+      desc: 'The ultimate anti-boss warhead launcher. Massive shockwave clears entire waves.' }
   ];
 
   const ZOMBIE_TYPES = {
@@ -1560,6 +1809,10 @@ html, body {
   const SAVE_KEY = 'ashfall_last_signal_ng_v1';
   const defaultSave = () => ({
     credits: 450,
+    goldCoins: 100,
+    freeClaimed: false,
+    hudLayout: {},
+    contractsClaimed: [],
     owned: ['pistol', 'smg'],
     upgrades: { pistol: 1, smg: 1 },
     loadout: ['pistol', 'smg'], // STRICT 2-SLOT LOADOUT
@@ -1743,8 +1996,7 @@ html, body {
         foleyNoise(0.11, 2400 * jitter, 2.5, 'bandpass', 0.2, 0, 0.25, false);
       } else if (w.behavior === 'flame') {
         foleyNoise(0.13, 460 * jitter, 0.8, 'bandpass', 0.24, 0, 0.1, false);
-        foleyNoise(0.11, 1100, 0.6, 'lowpass', 0.14, 0, 0.05, false);
-      } else if (w.behavior === 'pellet') {
+        foleyNoise(0.11, 1100, 0.6, 'lowpass', 0.14, 0, 0.05, false);      } else if (w.behavior === 'pellet') {
         // Heavy Shotgun boom + sub-bass + pump rack
         foleyNoise(0.045, 2200 * jitter, 0.7, 'highpass', 0.42, 0, 0.55, true);
         foleyNoise(0.24, 520 * jitter, 0.9, 'lowpass', 0.56, 0, 0.6, true);
@@ -1911,7 +2163,7 @@ html, body {
   $('ico-act-overdrive').src = ASSETS_RAW.ico_shield;
 
   function showScreen(name) {
-    ['screen-menu', 'screen-armory', 'screen-missions', 'screen-profile'].forEach(id => {
+    ['screen-menu', 'screen-armory', 'screen-missions', 'screen-profile', 'screen-store'].forEach(id => {
       $(id).classList.toggle('active', id === name);
     });
     $('hud-layer').classList.toggle('active', name === 'hud');
@@ -1919,10 +2171,12 @@ html, body {
     if (name === 'screen-armory') renderArmory();
     if (name === 'screen-missions') renderMissions();
     if (name === 'screen-profile') renderProfile();
+    if (name === 'screen-store') renderStore();
   }
 
   function refreshMenu() {
     $('menu-credits').textContent = SAVE.credits;
+    $('menu-gold').textContent = SAVE.goldCoins || 0;
     $('menu-best-score').textContent = SAVE.bestScore;
     $('menu-lvl-txt').textContent = `LVL ${SAVE.level} • SURVIVOR`;
     const w1 = getWeaponStats(SAVE.loadout[0]);
@@ -1991,6 +2245,7 @@ html, body {
   $('tab-gear').addEventListener('click', () => { AudioSys.playClick(); armoryTab = 'gear'; renderArmory(); });
 
   function renderArmory() {
+    $('armory-gold').textContent = SAVE.goldCoins || 0;
     $('tab-weapons').classList.toggle('active', armoryTab === 'weapons');
     $('tab-gear').classList.toggle('active', armoryTab === 'gear');
     $('armory-weapons-pane').style.display = armoryTab === 'weapons' ? 'grid' : 'none';
@@ -2014,7 +2269,7 @@ html, body {
       card.innerHTML = `
         ${isS1 ? '<span class="badge-slot badge-s1">SLOT 1</span>' : ''}
         ${isS2 ? '<span class="badge-slot badge-s2">SLOT 2</span>' : ''}
-        ${!owned ? `<span class="badge-slot badge-lock">${w.price} CR</span>` : ''}
+        ${!owned ? `<span class="badge-slot ${w.currency === 'gc' ? 'badge-gold' : 'badge-lock'}">${w.price} ${w.currency === 'gc' ? 'GC' : 'CR'}</span>` : ''}
         <div class="w-img-wrap"><img src="${ASSETS_RAW[w.img]}" alt="${w.name}"></div>
         <div class="w-title">${w.name}</div>
         <div class="w-sub"><span>${w.cat}</span><span>${owned ? 'Lv.' + st.lv : 'LOCKED'}</span></div>
@@ -2063,22 +2318,38 @@ html, body {
 
     const btns = $('insp-btns');
     if (!owned) {
+      const isGC = cur.currency === 'gc';
+      const bal = isGC ? (SAVE.goldCoins || 0) : SAVE.credits;
       const bBuy = document.createElement('button');
       bBuy.className = 'btn btn-primary';
       bBuy.style.gridColumn = 'span 2';
-      bBuy.textContent = `PURCHASE WEAPON (${cur.price} CR)`;
-      bBuy.disabled = SAVE.credits < cur.price;
-      bBuy.addEventListener('click', () => {
-        if (SAVE.credits >= cur.price) {
-          SAVE.credits -= cur.price;
-          SAVE.owned.push(cur.id);
-          SAVE.upgrades[cur.id] = 1;
-          if (SAVE.owned.length >= 4) unlockAchievement('arsenal');
-          persistSave();
-          AudioSys.playPowerup();
-          renderArmory();
-        }
-      });
+      if (isGC && bal < cur.price) {
+        bBuy.textContent = `NEED ${cur.price} GC — TOP UP IN COIN STORE`;
+        bBuy.addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-store'); });
+      } else {
+        bBuy.textContent = `PURCHASE WEAPON (${cur.price} ${isGC ? 'GC' : 'CR'})`;
+        bBuy.disabled = !isGC && bal < cur.price;
+        bBuy.addEventListener('click', () => {
+          if (isGC && (SAVE.goldCoins || 0) >= cur.price) {
+            SAVE.goldCoins -= cur.price;
+            SAVE.owned.push(cur.id);
+            SAVE.upgrades[cur.id] = 1;
+            if (SAVE.owned.length >= 4) unlockAchievement('arsenal');
+            persistSave();
+            AudioSys.playPowerup();
+            showBanner('PRO WEAPON UNLOCKED', cur.name.toUpperCase());
+            renderArmory();
+          } else if (!isGC && SAVE.credits >= cur.price) {
+            SAVE.credits -= cur.price;
+            SAVE.owned.push(cur.id);
+            SAVE.upgrades[cur.id] = 1;
+            if (SAVE.owned.length >= 4) unlockAchievement('arsenal');
+            persistSave();
+            AudioSys.playPowerup();
+            renderArmory();
+          }
+        });
+      }
       btns.appendChild(bBuy);
     } else {
       const bUpg = document.createElement('button');
@@ -2204,7 +2475,220 @@ html, body {
     $('set-music').value = SAVE.settings.music;
     $('set-sens').value = SAVE.settings.sens;
     $('set-assist-btn').textContent = SAVE.settings.aimAssist ? 'ON' : 'OFF';
+    renderContracts();
   }
+
+  const DAILY_CONTRACTS = [
+    { id: 'c_kills',  label: 'Eliminate 20 Infected',       goal: 20,  prog: () => SAVE.totalKills,  cr: 180, gc: 35 },
+    { id: 'c_score',  label: 'Reach 1,500 Best Score',      goal: 1500,prog: () => SAVE.bestScore,   cr: 220, gc: 50 },
+    { id: 'c_boss',   label: 'Defeat 1 Boss Monster',       goal: 1,   prog: () => SAVE.bossKills,   cr: 300, gc: 75 }
+  ];
+  function renderContracts() {
+    const box = $('contracts-list');
+    if (!box) return;
+    box.innerHTML = '';
+    DAILY_CONTRACTS.forEach(c => {
+      const done = c.prog() >= c.goal;
+      const claimed = (SAVE.contractsClaimed || []).includes(c.id);
+      const row = document.createElement('div');
+      row.className = 'contract-row';
+      row.innerHTML = `
+        <div><b style="color:#fff">${c.label}</b><div style="font-size:10px;color:#9ca3af">${Math.min(c.goal, c.prog())}/${c.goal} • +${c.cr} CR, +${c.gc} GC</div></div>
+        <button class="btn btn-sm ${done && !claimed ? 'btn-primary' : ''}" ${!done || claimed ? 'disabled' : ''}>${claimed ? 'CLAIMED' : (done ? 'CLAIM' : 'LOCKED')}</button>
+      `;
+      row.querySelector('button').addEventListener('click', () => {
+        if (done && !claimed) {
+          SAVE.credits += c.cr;
+          SAVE.goldCoins = (SAVE.goldCoins || 0) + c.gc;
+          SAVE.contractsClaimed.push(c.id);
+          persistSave();
+          AudioSys.playPowerup();
+          renderProfile();
+        }
+      });
+      box.appendChild(row);
+    });
+  }
+
+  // Gold Coin Store (Play Store Top-Up Simulation)
+  const COIN_PACKS = [
+    { id: 'p1', name: 'Starter Pouch',   gc: 150,  bonus: 0,   price: '$0.99',  ribbon: '' },
+    { id: 'p2', name: 'Tactical Crate',  gc: 400,  bonus: 40,  price: '$2.99',  ribbon: 'POPULAR', featured: true },
+    { id: 'p3', name: 'Commando Chest',  gc: 900,  bonus: 150, price: '$5.99',  ribbon: 'BEST VALUE', featured: true },
+    { id: 'p4', name: 'Warlord Vault',   gc: 2200, bonus: 500, price: '$12.99', ribbon: 'MAX BONUS' }
+  ];
+  let pendingPack = null;
+
+  function renderStore() {
+    $('store-credits').textContent = SAVE.credits;
+    $('store-gold').textContent = SAVE.goldCoins || 0;
+    const grid = $('store-packs-grid');
+    grid.innerHTML = '';
+    COIN_PACKS.forEach(pk => {
+      const el = document.createElement('div');
+      el.className = `store-pack ${pk.featured ? 'featured' : ''}`;
+      el.innerHTML = `
+        ${pk.ribbon ? `<span class="ribbon">${pk.ribbon}</span>` : ''}
+        <img src="${ASSETS_RAW.pk_coins}" alt="Gold Coins">
+        <div class="pname">${pk.name}</div>
+        <div class="amt">${pk.gc + pk.bonus} GC</div>
+        <div class="bonus">${pk.bonus > 0 ? `+${pk.bonus} BONUS GC` : 'Instant Delivery'}</div>
+        <button class="btn btn-sm btn-primary" style="width:100%">${pk.price}</button>
+      `;
+      el.querySelector('button').addEventListener('click', () => {
+        AudioSys.playClick();
+        pendingPack = pk;
+        $('gp-item-name').textContent = pk.name;
+        $('gp-item-price').textContent = pk.price;
+        $('gp-item-gc').textContent = `+${pk.gc + pk.bonus} GC`;
+        $('modal-gplay').classList.add('active');
+      });
+      grid.appendChild(el);
+    });
+    const freeBtn = $('btn-claim-free-gc');
+    freeBtn.disabled = !!SAVE.freeClaimed;
+    freeBtn.textContent = SAVE.freeClaimed ? 'ALREADY CLAIMED' : 'CLAIM +120 GC & +200 CR';
+  }
+
+  $('btn-gplay-cancel').addEventListener('click', () => { AudioSys.playClick(); $('modal-gplay').classList.remove('active'); });
+  $('btn-gplay-confirm').addEventListener('click', () => {
+    if (!pendingPack) return;
+    const total = pendingPack.gc + pendingPack.bonus;
+    SAVE.goldCoins = (SAVE.goldCoins || 0) + total;
+    persistSave();
+    $('modal-gplay').classList.remove('active');
+    AudioSys.playPowerup();
+    showBanner('PURCHASE SUCCESSFUL', `+${total} GOLD COINS CREDITED`);
+    renderStore();
+  });
+  $('btn-claim-free-gc').addEventListener('click', () => {
+    if (SAVE.freeClaimed) return;
+    SAVE.freeClaimed = true;
+    SAVE.goldCoins = (SAVE.goldCoins || 0) + 120;
+    SAVE.credits += 200;
+    persistSave();
+    AudioSys.playPowerup();
+    showBanner('FREE SUPPLY CLAIMED', '+120 GC & +200 CR ADDED');
+    renderStore();
+  });
+
+  // =========================================================================
+  // CUSTOM HUD DRAG-AND-DROP LAYOUT EDITOR
+  // =========================================================================
+  const HUD_CTRL_IDS = [
+    { id: 'joy-move',          label: 'MOVE',  rect: false },
+    { id: 'joy-aim',           label: 'AIM',   rect: false },
+    { id: 'btn-act-fire',      label: 'FIRE',  ico: 'ico_fire',    rect: false },
+    { id: 'btn-act-reload',    label: 'RLD',   ico: 'ico_reload',  rect: false },
+    { id: 'btn-act-dash',      label: 'DASH',  ico: 'ico_dash',    rect: false },
+    { id: 'btn-act-grenade',   label: 'FRAG',  ico: 'ico_grenade', rect: false },
+    { id: 'btn-act-overdrive', label: 'SHLD',  ico: 'ico_shield',  rect: false },
+    { id: 'hud-weapons-bar',   label: 'GUNS',  rect: true }
+  ];
+
+  function applyCustomHudLayout() {
+    const lay = SAVE.hudLayout || {};
+    HUD_CTRL_IDS.forEach(c => {
+      const el = $(c.id);
+      if (!el) return;
+      const cfg = lay[c.id];
+      if (cfg) {
+        el.style.left = cfg.xPct + '%';
+        el.style.top = cfg.yPct + '%';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        el.style.transform = `translate(-50%, -50%) scale(${cfg.scale || 1})`;
+      } else {
+        el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = ''; el.style.transform = '';
+      }
+    });
+  }
+
+  let draftLayout = {}, selectedEdId = null;
+  function openHudEditor() {
+    draftLayout = JSON.parse(JSON.stringify(SAVE.hudLayout || {}));
+    const stage = $('hud-editor-stage');
+    stage.innerHTML = '';
+    const fw = $('game-frame').clientWidth || window.innerWidth;
+    const fh = $('game-frame').clientHeight || window.innerHeight;
+
+    // Default normalized positions if not customized yet
+    const defaults = {
+      'joy-move':          { xPct: 12, yPct: 78, w: 96, h: 96 },
+      'joy-aim':           { xPct: 88, yPct: 78, w: 96, h: 96 },
+      'btn-act-fire':      { xPct: 74, yPct: 82, w: 60, h: 60 },
+      'btn-act-reload':    { xPct: 90, yPct: 50, w: 46, h: 46 },
+      'btn-act-dash':      { xPct: 80, yPct: 48, w: 46, h: 46 },
+      'btn-act-grenade':   { xPct: 70, yPct: 58, w: 46, h: 46 },
+      'btn-act-overdrive': { xPct: 10, yPct: 50, w: 46, h: 46 },
+      'hud-weapons-bar':   { xPct: 47, yPct: 88, w: 220, h: 44 }
+    };
+
+    HUD_CTRL_IDS.forEach(c => {
+      const d = draftLayout[c.id] || { xPct: defaults[c.id].xPct, yPct: defaults[c.id].yPct, scale: 1 };
+      draftLayout[c.id] = { xPct: d.xPct, yPct: d.yPct, scale: d.scale || 1 };
+      const node = document.createElement('div');
+      node.className = `ed-draggable ${c.rect ? 'rect' : ''}`;
+      node.dataset.cid = c.id;
+      node.style.width = defaults[c.id].w + 'px';
+      node.style.height = defaults[c.id].h + 'px';
+      node.style.left = d.xPct + '%';
+      node.style.top = d.yPct + '%';
+      node.style.transform = `translate(-50%, -50%) scale(${d.scale || 1})`;
+      node.innerHTML = c.ico ? `<img src="${ASSETS_RAW[c.ico]}" alt="">` : c.label;
+
+      let dragging = false;
+      node.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        node.setPointerCapture(e.pointerId);
+        dragging = true;
+        selectedEdId = c.id;
+        stage.querySelectorAll('.ed-draggable').forEach(n => n.classList.toggle('selected', n === node));
+        $('ed-scale-slider').value = Math.round((draftLayout[c.id].scale || 1) * 100);
+      });
+      node.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const r = stage.getBoundingClientRect();
+        const xp = Math.max(5, Math.min(95, ((e.clientX - r.left) / r.width) * 100));
+        const yp = Math.max(14, Math.min(93, ((e.clientY - r.top) / r.height) * 100));
+        draftLayout[c.id].xPct = +xp.toFixed(1);
+        draftLayout[c.id].yPct = +yp.toFixed(1);
+        node.style.left = xp + '%';
+        node.style.top = yp + '%';
+      });
+      node.addEventListener('pointerup', () => { dragging = false; });
+      stage.appendChild(node);
+    });
+    $('hud-editor-overlay').classList.add('active');
+  }
+
+  $('ed-scale-slider').addEventListener('input', e => {
+    if (!selectedEdId || !draftLayout[selectedEdId]) return;
+    const sc = (+e.target.value) / 100;
+    draftLayout[selectedEdId].scale = sc;
+    const n = $('hud-editor-stage').querySelector(`[data-cid="${selectedEdId}"]`);
+    if (n) n.style.transform = `translate(-50%, -50%) scale(${sc})`;
+  });
+  $('btn-open-hud-editor').addEventListener('click', () => { AudioSys.playClick(); openHudEditor(); });
+  $('btn-ed-save').addEventListener('click', () => {
+    SAVE.hudLayout = draftLayout;
+    persistSave();
+    applyCustomHudLayout();
+    $('hud-editor-overlay').classList.remove('active');
+    AudioSys.playPowerup();
+    showBanner('HUD LAYOUT SAVED', 'CUSTOM POSITIONS APPLIED');
+  });
+  $('btn-ed-reset').addEventListener('click', () => {
+    SAVE.hudLayout = {};
+    persistSave();
+    applyCustomHudLayout();
+    openHudEditor();
+    AudioSys.playClick();
+  });
+  $('btn-ed-cancel').addEventListener('click', () => {
+    AudioSys.playClick();
+    $('hud-editor-overlay').classList.remove('active');
+  });
 
   // =========================================================================
   // 9. CORE GAMEPLAY ENGINE (Canvas 2D, Physics, AI, Combat, VFX)
@@ -2288,6 +2772,7 @@ html, body {
     $('modal-end').classList.remove('active');
     $('boss-bar-box').classList.remove('show');
     showScreen('hud');
+    applyCustomHudLayout();
     gameState = 'playing';
     AudioSys.startMusic();
     beginWave(0);
@@ -2511,7 +2996,6 @@ html, body {
     if (w.ammo === 0 && !infAmmo) startReload();
     updateHudWeapons();
   }
-
   function triggerExplosion(ex, ey, radius, dmg, hurtPlayer = false) {
     AudioSys.playExplosion();
     cam.shake = Math.max(cam.shake, Math.min(22, radius * 0.12));
@@ -3510,8 +3994,7 @@ html, body {
       fg.addColorStop(0, '#fff'); fg.addColorStop(0.4, cw.color); fg.addColorStop(1, 'transparent');
       ctx.fillStyle = fg;
       ctx.beginPath(); ctx.arc(42, 4, 24, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
+    }    ctx.restore();
 
     // Active Shield Aura
     if (player.shieldTimer > 0 || (player.powerups.shield || 0) > 0) {
@@ -3834,6 +4317,8 @@ html, body {
     const on = isFullscreen();
     const b = $('btn-fullscreen');
     if (b) b.textContent = on ? '✕ EXIT FULLSCREEN' : '⛶ FULLSCREEN';
+    const fab = $('global-fs-fab');
+    if (fab) fab.classList.toggle('is-fs', on);
     resizeViewport();
   }
   async function toggleImmersiveFullscreen(forceEnter = false) {
@@ -3865,6 +4350,11 @@ html, body {
   $('btn-try-lock').addEventListener('click', () => toggleImmersiveFullscreen(true));
   $('btn-fullscreen').addEventListener('click', () => { AudioSys.playClick(); toggleImmersiveFullscreen(false); });
   $('btn-hud-fs').addEventListener('click', () => { AudioSys.playClick(); toggleImmersiveFullscreen(false); });
+  $('global-fs-fab').addEventListener('click', () => { AudioSys.playClick(); toggleImmersiveFullscreen(false); });
+  $('btn-open-store').addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-store'); });
+  $('btn-open-store-chip').addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-store'); });
+  $('btn-armory-store').addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-store'); });
+  $('btn-store-back').addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-menu'); });
   $('btn-play-missions').addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-missions'); });
   $('btn-open-armory').addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-armory'); });
   $('btn-open-profile').addEventListener('click', () => { AudioSys.playClick(); showScreen('screen-profile'); });
