@@ -1,12 +1,12 @@
 # ASHFALL: LAST SIGNAL
 
-A standalone browser game.
+Latest Next Generation zombie-survival browser game.
 
-## Run locally
-Open `index.html` in a modern browser.
+## Play online
+Open the GitHub Pages landing page. Choose **Play Now** to launch the game, or **Download Game** to download the standalone HTML file.
 
 ## Files
-- `index.html` — entry point for GitHub Pages.
-- `ASHFALL_TOUCH_COMPAT_v2.html` — preserved copy under the original filename.
+- `index.html` — Arabic download and launch landing page.
+- `ASHFALL_NEXT_GENERATION/index.html` — latest standalone game file.
 
-The game source was uploaded without gameplay or design edits.
+The uploaded game source is preserved as supplied; gameplay code was not edited.
