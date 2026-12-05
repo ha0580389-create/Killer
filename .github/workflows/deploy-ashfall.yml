@@ -1,5 +1,7 @@
 name: Deploy ASHFALL to GitHub Pages
 
+# Publishes both the Arabic download page and the standalone game route.
+
 on:
   push:
     branches: [main]
