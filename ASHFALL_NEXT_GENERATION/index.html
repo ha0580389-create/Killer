@@ -997,7 +997,8 @@ html, body {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 12px;  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+  gap: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
 }
 .modal-card h2 { font-size: 24px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-bright); }
 .perk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -1996,7 +1997,8 @@ html, body {
         foleyNoise(0.11, 2400 * jitter, 2.5, 'bandpass', 0.2, 0, 0.25, false);
       } else if (w.behavior === 'flame') {
         foleyNoise(0.13, 460 * jitter, 0.8, 'bandpass', 0.24, 0, 0.1, false);
-        foleyNoise(0.11, 1100, 0.6, 'lowpass', 0.14, 0, 0.05, false);      } else if (w.behavior === 'pellet') {
+        foleyNoise(0.11, 1100, 0.6, 'lowpass', 0.14, 0, 0.05, false);
+      } else if (w.behavior === 'pellet') {
         // Heavy Shotgun boom + sub-bass + pump rack
         foleyNoise(0.045, 2200 * jitter, 0.7, 'highpass', 0.42, 0, 0.55, true);
         foleyNoise(0.24, 520 * jitter, 0.9, 'lowpass', 0.56, 0, 0.6, true);
@@ -2996,6 +2998,7 @@ html, body {
     if (w.ammo === 0 && !infAmmo) startReload();
     updateHudWeapons();
   }
+
   function triggerExplosion(ex, ey, radius, dmg, hurtPlayer = false) {
     AudioSys.playExplosion();
     cam.shake = Math.max(cam.shake, Math.min(22, radius * 0.12));
@@ -3994,7 +3997,8 @@ html, body {
       fg.addColorStop(0, '#fff'); fg.addColorStop(0.4, cw.color); fg.addColorStop(1, 'transparent');
       ctx.fillStyle = fg;
       ctx.beginPath(); ctx.arc(42, 4, 24, 0, Math.PI * 2); ctx.fill();
-    }    ctx.restore();
+    }
+    ctx.restore();
 
     // Active Shield Aura
     if (player.shieldTimer > 0 || (player.powerups.shield || 0) > 0) {
