@@ -40,7 +40,7 @@
     if(activated||window.__ashfall3DReady)return;
     activated=true;window.__ashfallFallbackActive=true;
     const loading=$('loading');if(loading){$('loadfill').style.width='100%';$('loadtext').textContent='تم تشغيل وضع التوافق الآمن — بدون WebGL';loading.style.display='none'}
-    canvas=document.createElement('canvas');canvas.id='ashfall-safe-canvas';canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1';
+    canvas=document.createElement('canvas');canvas.id='ashfall-safe-canvas';canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
     $('game').appendChild(canvas);ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
     if(!ctx){$('loadtext').textContent='هذا المتصفح لا يدعم Canvas 2D';if(loading)loading.style.display='flex';return}
     map=$('map');if(map)mapctx=map.getContext('2d');
@@ -98,7 +98,7 @@
     const vignette=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.75);vignette.addColorStop(.55,'#00000000');vignette.addColorStop(1,'#030609b8');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
   }
   function drawZombie(e){
-    const k=470/(e.z+5),x=W/2+(e.x-px)*k,y=H*.31+k*.72,s=k/46;if(x<-90||x>W+90||y>H*.83)return;
+    const k=470/(e.z+5),x=W/2+(e.x-px)*k,y=H*.22+k*3.2,s=k/46;if(x<-90||x>W+90||y>H*.83)return;
     ctx.save();ctx.translate(x,y+Math.sin(time*5+e.phase)*2*s);ctx.scale(s*(e.boss?1.55:1),s*(e.boss?1.55:1));
     // shadow
     ctx.fillStyle='#05070999';ctx.beginPath();ctx.ellipse(0,28,23,8,0,0,7);ctx.fill();
@@ -132,7 +132,7 @@
     drawPlayer();
     // muzzle flash
     if(fire&&started){ctx.fillStyle='#ffcf6a';ctx.beginPath();ctx.arc(W*.56,H*.68,rand(4,10),0,7);ctx.fill()}
-    for(const p of particles){const x=W/2+(p.x-px)*18,y=H*.31+470/(p.z+5)*.72;ctx.fillStyle='#ff8a56';ctx.fillRect(x,y,3,3)}
+    for(const p of particles){const x=W/2+(p.x-px)*18,y=H*.22+470/(p.z+5)*3.2;ctx.fillStyle='#ff8a56';ctx.fillRect(x,y,3,3)}
     minimap();
     if(!started){ctx.fillStyle='#ffffff0b';ctx.fillRect(0,0,W,H)}
   }
@@ -167,6 +167,7 @@ function mesh(g,m,p,s){const o=new THREE.Mesh(g,m);if(p)o.position.set(...p);if(
 function makeBox(parent,w,h,d,x,y,z,m){const o=mesh(new THREE.BoxGeometry(w,h,d),m,[x,y,z]);parent.add(o);return o}
 function makeCylinder(parent,r1,r2,h,x,y,z,m,segments=12){const o=mesh(new THREE.CylinderGeometry(r1,r2,h,segments),m,[x,y,z]);parent.add(o);return o}
 function init(){
+ if(window.__ashfallFallbackActive)return;
  setLoad(15,'Initializing 3D renderer…');scene=new THREE.Scene();scene.background=new THREE.Color(0x101a24);scene.fog=new THREE.FogExp2(0x18232b,.018);
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,7,11);
  const glCanvas=document.createElement('canvas');const glAttrs={alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false};const gl=glCanvas.getContext('webgl2',glAttrs)||glCanvas.getContext('webgl',glAttrs)||glCanvas.getContext('experimental-webgl',glAttrs);if(!gl)throw new Error('NO_WEBGL_CONTEXT');renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:gl,antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('game').appendChild(renderer.domElement);
