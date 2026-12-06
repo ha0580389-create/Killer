@@ -1,13 +1,12 @@
 name: Deploy ASHFALL to GitHub Pages
 
-# Publishes the Arabic download page and the latest standalone game; deploy action versions match the repository's successful Pages run.
-
 on:
   push:
     branches: [main]
     paths:
       - 'index.html'
-      - 'ASHFALL_NEXT_GENERATION/index.html'
+      - 'ASHFALL_NEXT_GENERATION/**'
+      - 'ASHFALL_3D/**'
       - '.github/workflows/deploy-ashfall.yml'
   workflow_dispatch:
 
@@ -35,9 +34,10 @@ jobs:
           enablement: true
       - name: Prepare website
         run: |
-          mkdir -p _site/ASHFALL_NEXT_GENERATION
+          mkdir -p _site/ASHFALL_NEXT_GENERATION _site/ASHFALL_3D
           cp index.html _site/index.html
-          cp ASHFALL_NEXT_GENERATION/index.html _site/ASHFALL_NEXT_GENERATION/index.html
+          cp -R ASHFALL_NEXT_GENERATION/. _site/ASHFALL_NEXT_GENERATION/
+          cp -R ASHFALL_3D/. _site/ASHFALL_3D/
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
