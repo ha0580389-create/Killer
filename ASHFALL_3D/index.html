@@ -30,10 +30,132 @@
 <div class="screen show" id="menu"><div class="modal"><div class="eyebrow">A THIRD-PERSON ZOMBIE SURVIVAL EXPERIENCE</div><h1>ASHFALL<br><span>LAST SIGNAL</span></h1><p>The quarantine line has collapsed. Survive three escalating waves, recover credits, and bring down the mutation lurking in Sector 07.</p><div class="feature-list"><span>● <b>3D</b> THIRD-PERSON</span><span>● <b>3</b> WAVES</span><span>● <b>TOUCH</b> + KEYBOARD</span></div><div class="rowbtn"><button class="btn" id="start">DEPLOY INTO SECTOR</button></div><p style="font-size:10px;margin-bottom:0;color:#84929e">Best played in landscape · Keyboard: WASD, Shift, Space, R, 1 / 2</p></div></div>
 <div class="screen" id="pauseScreen"><div class="modal"><div class="eyebrow">MISSION SUSPENDED</div><h1>PAUSED</h1><p>Take a breath. The infected are still out there.</p><div class="rowbtn"><button class="btn" id="resume">RESUME</button><button class="btn secondary" id="restart">RESTART</button></div></div></div>
 <div class="screen" id="endScreen"><div class="modal"><div class="eyebrow" id="endEyebrow">SECTOR REPORT</div><h1 id="endTitle">MISSION COMPLETE</h1><p id="endCopy"></p><div class="feature-list"><span>KILLS <b id="finalKills">0</b></span><span>CREDITS <b id="finalCredits">0</b></span><span>LEVEL <b id="finalLevel">1</b></span></div><div class="rowbtn"><button class="btn" id="again">PLAY AGAIN</button></div></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script>
+/* Independent no-WebGL fallback. This runs even when the Three.js module or CDN fails. */
+(function(){
+  let activated=false,started=false,paused=false,ended=false,raf=0,last=0,time=0,wave=1,kills=0,credits=606,hp=110,armor=50,ammo=30,reserve=90,grenades=3,weapon=0,fire=false,reloadAt=0,spawnDelay=0,move={x:0,y:0},keys={},px=0;
+  let enemies=[],shots=[],particles=[],rain=[],W=0,H=0,dpr=1,canvas,ctx,map,mapctx;
+  const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
+  function startFallback(reason){
+    if(activated||window.__ashfall3DReady)return;
+    activated=true;window.__ashfallFallbackActive=true;
+    const loading=$('loading');if(loading){$('loadfill').style.width='100%';$('loadtext').textContent='تم تشغيل وضع التوافق الآمن — بدون WebGL';loading.style.display='none'}
+    canvas=document.createElement('canvas');canvas.id='ashfall-safe-canvas';canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1';
+    $('game').appendChild(canvas);ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
+    if(!ctx){$('loadtext').textContent='هذا المتصفح لا يدعم Canvas 2D';if(loading)loading.style.display='flex';return}
+    map=$('map');if(map)mapctx=map.getContext('2d');
+    resize();for(let i=0;i<150;i++)rain.push({x:Math.random(),y:Math.random(),s:rand(.35,1.4)});
+    bind();$('menu').classList.add('show');$('hud').style.display='none';
+    draw(0);raf=requestAnimationFrame(loop);
+    console.warn('ASHFALL safe canvas mode:',reason);
+  }
+  function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.35);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function toast(s){const e=$('toast');if(e){e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1400)}}
+  function updateHud(){
+    const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+    set('hptext',Math.max(0,Math.ceil(hp))+' / 110');set('armortext',Math.ceil(armor));set('level','LVL '+String(1+Math.floor(kills/8)).padStart(2,'0'));
+    set('credits',credits);set('wave',wave);set('zombies','ZOMBIES: '+enemies.filter(e=>e.hp>0).length);
+    const h=$('hpbar'),a=$('armorbar');if(h)h.style.width=clamp(hp/110*100,0,100)+'%';if(a)a.style.width=clamp(armor/50*100,0,100)+'%';
+    set('ammo0',(weapon===0?ammo:6)+' / '+(weapon===0?reserve:24));
+  }
+  function spawn(n,boss=false){for(let i=0;i<n;i++){const z=rand(18,35),x=rand(-14,14);enemies.push({x,z,hp:boss?500:rand(55,80),max:boss?500:80,speed:boss?1.0:rand(1.6,2.6),boss,phase:rand(0,6.28),hit:0})}updateHud()}
+  function start(){if(ended)return;started=true;paused=false;$('menu').classList.remove('show');$('pauseScreen').classList.remove('show');$('hud').style.display='block';if(!enemies.length)spawn(10);toast('SECTOR 07 — THE INFECTED ARE COMING');updateHud()}
+  function end(win){if(ended)return;ended=true;fire=false;$('endScreen').classList.add('show');$('endEyebrow').textContent=win?'SECTOR CLEARED':'SIGNAL LOST';$('endTitle').innerHTML=win?'MISSION <span>COMPLETE</span>':'YOU WERE <span>OVERRUN</span>';$('endCopy').textContent=win?'You survived the quarantine zone.':'The infected overwhelmed your position.';$('finalKills').textContent=kills;$('finalCredits').textContent=credits;$('finalLevel').textContent=1+Math.floor(kills/8)}
+  function shoot(){if(!started||paused||ended||time<reloadAt)return;if(ammo<=0){toast('RELOAD');return}if(time-(shoot.last||0)<(weapon?0.48:0.16))return;shoot.last=time;ammo--;const target=enemies.filter(e=>e.hp>0).sort((a,b)=>a.z-b.z)[0];if(target&&target.z<38){target.hp-=weapon?52:30;target.hit=.14;shots.push({x:target.x,z:target.z,life:.16});for(let i=0;i<7;i++)particles.push({x:target.x,z:target.z,life:rand(.2,.5),vx:rand(-2,2),vz:rand(-3,1)});if(target.hp<=0){kills++;credits+=target.boss?150:15;target.hp=0;toast(target.boss?'MUTANT ELIMINATED':'INFECTED DOWN')} }updateHud()}
+  function reload(){if(reloadAt>time||reserve<=0||ammo>=(weapon?6:30))return;reloadAt=time+1.2;toast('RELOADING');setTimeout(()=>{if(!activated)return;const cap=weapon?6:30,take=Math.min(cap-ammo,reserve);ammo+=take;reserve-=take;reloadAt=0;updateHud()},1200)}
+  function grenade(){if(grenades<=0||!started)return;grenades--;enemies.forEach(e=>{if(e.hp>0&&e.z<25){e.hp-=115;if(e.hp<=0){e.hp=0;kills++;credits+=15}}});for(let i=0;i<45;i++)particles.push({x:rand(-7,7),z:rand(5,25),life:rand(.3,.9),vx:rand(-5,5),vz:rand(-5,5)});toast('GRENADE!');updateHud()}
+  function bind(){
+    $('start').onclick=start;$('resume').onclick=()=>{paused=false;$('pauseScreen').classList.remove('show')};
+    $('pause').onclick=()=>{paused=true;$('pauseScreen').classList.add('show')};
+    $('restart').onclick=()=>location.reload();$('again').onclick=()=>location.reload();
+    $('fire').addEventListener('pointerdown',e=>{e.preventDefault();fire=true;shoot()});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('fire').addEventListener(ev,()=>fire=false));
+    $('reload').onclick=reload;$('grenade').onclick=grenade;$('dodge').onclick=()=>{px+=move.x*2;toast('DODGE')};
+    $('weapon0').onclick=()=>{weapon=0;ammo=30;reserve=90;updateHud()};$('weapon1').onclick=()=>{weapon=1;ammo=6;reserve=24;updateHud()};
+    const pad=$('movePad'),stick=$('moveStick');let pid=null;
+    function padMove(e){const r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,mx=r.width*.35,len=Math.hypot(dx,dy)||1;move.x=clamp(dx/Math.max(mx,len),-1,1);move.y=clamp(dy/Math.max(mx,len),-1,1);stick.style.left='calc(50% + '+move.x*mx+'px)';stick.style.top='calc(50% + '+move.y*mx+'px)'}
+    pad.addEventListener('pointerdown',e=>{pid=e.pointerId;pad.setPointerCapture(pid);padMove(e)});pad.addEventListener('pointermove',e=>{if(e.pointerId===pid)padMove(e)});
+    function stop(e){if(e.pointerId===pid){pid=null;move.x=move.y=0;stick.style.left='50%';stick.style.top='50%'}}pad.addEventListener('pointerup',stop);pad.addEventListener('pointercancel',stop);
+    addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='Space'){$('dodge').click()}if(e.code==='KeyF')fire=true;if(e.code==='Escape')$('pause').click()});
+    addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF')fire=false});
+    addEventListener('resize',resize);
+  }
+  function poly(points,fill,stroke){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
+  function building(x,y,w,h,side){ctx.fillStyle='#101a22';ctx.fillRect(x,y,w,h);ctx.fillStyle='#1c2932';ctx.fillRect(x+4,y+6,w-8,h-8);for(let i=0;i<Math.max(2,Math.floor(w/18));i++){ctx.fillStyle=(i%3===0?'#e58b37':'#263a43');ctx.fillRect(x+8+i*17,y+15,7,Math.max(8,h*.14))}ctx.strokeStyle='#65707a';ctx.strokeRect(x,y,w,h);if(side<0){poly([[x,y],[x+w*.2,y-16],[x+w,y-8],[x+w,y]],'#26343b')}}
+  function background(dt){
+    const sky=ctx.createLinearGradient(0,0,0,H*.65);sky.addColorStop(0,'#07111f');sky.addColorStop(.55,'#263447');sky.addColorStop(1,'#59402e');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const moonX=W*.76,moonY=H*.17;const glow=ctx.createRadialGradient(moonX,moonY,4,moonX,moonY,100);glow.addColorStop(0,'#fff2c8');glow.addColorStop(.25,'#b6c8dc');glow.addColorStop(1,'#7e9cb500');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(moonX,moonY,100,0,7);ctx.fill();
+    ctx.fillStyle='#d9e1e2';ctx.beginPath();ctx.arc(moonX,moonY,24,0,7);ctx.fill();
+    for(let i=0;i<16;i++){const x=i/16*W;const h=H*(.11+((i*37)%11)/100);building(x-H*.05,H*.27-h,W*.07,h,i%2?1:-1)}
+    const horizon=H*.35;poly([[W*.43,horizon],[W*.57,horizon],[W*1.15,H],[W*-.15,H]],'#303335');
+    // pavement and road perspective markings
+    for(let i=0;i<12;i++){const t=i/12,y=horizon+(H-horizon)*t*t;ctx.strokeStyle='rgba(190,177,143,'+(0.04+t*.16)+')';ctx.lineWidth=1+t*2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    for(let s of [-1,1]){const bx=s<0?W*.0:W*.82;poly([[W*.43,horizon],[bx,H],[s<0?W*.24:W,H],[s<0?W*.36:W*.64,horizon]],'#181f22');for(let i=0;i<4;i++){const y=H*(.42+i*.14);ctx.fillStyle='#d6b76c';ctx.fillRect(s<0?W*.04+i*5:W*.94-i*5,y,10+i*3,3+i*2)}}
+    // burning vehicles and rubble
+    [W*.12,W*.84].forEach((x,i)=>{ctx.save();ctx.translate(x,H*.69);ctx.rotate(i?-.12:.16);ctx.fillStyle='#12181d';ctx.fillRect(-W*.07,-H*.055,W*.14,H*.11);ctx.fillStyle='#34414a';ctx.fillRect(-W*.055,-H*.045,W*.11,H*.035);ctx.fillStyle='#080c10';ctx.fillRect(-W*.065,H*.035,W*.03,H*.025);ctx.fillRect(W*.035,H*.035,W*.03,H*.025);ctx.restore()});
+    for(let i=0;i<5;i++){let x=W*(.1+i*.2);let y=H*(.48+(i%2)*.11);let r=H*(.025+i*.004);const g=ctx.createRadialGradient(x,y,1,x,y,r*2.5);g.addColorStop(0,'#fff0a2');g.addColorStop(.26,'#ff9b32');g.addColorStop(1,'#e4480700');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.5,0,7);ctx.fill()}
+    // rain
+    ctx.strokeStyle='rgba(190,218,235,.25)';ctx.lineWidth=1;for(const p of rain){p.y+=dt*.7*p.s;if(p.y>1)p.y=0;ctx.beginPath();ctx.moveTo(p.x*W,p.y*H);ctx.lineTo(p.x*W-6,p.y*H+13*p.s);ctx.stroke()}
+    const vignette=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.75);vignette.addColorStop(.55,'#00000000');vignette.addColorStop(1,'#030609b8');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+  }
+  function drawZombie(e){
+    const k=470/(e.z+5),x=W/2+(e.x-px)*k,y=H*.31+k*.72,s=k/46;if(x<-90||x>W+90||y>H*.83)return;
+    ctx.save();ctx.translate(x,y+Math.sin(time*5+e.phase)*2*s);ctx.scale(s*(e.boss?1.55:1),s*(e.boss?1.55:1));
+    // shadow
+    ctx.fillStyle='#05070999';ctx.beginPath();ctx.ellipse(0,28,23,8,0,0,7);ctx.fill();
+    // legs
+    ctx.strokeStyle='#18201e';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-7,10);ctx.lineTo(-12,28+Math.sin(time*7+e.phase)*4);ctx.moveTo(7,10);ctx.lineTo(12,28-Math.sin(time*7+e.phase)*4);ctx.stroke();
+    // arms
+    ctx.strokeStyle='#697b68';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-12,-7);ctx.lineTo(-25,10+Math.sin(time*6+e.phase)*4);ctx.moveTo(12,-7);ctx.lineTo(24,8-Math.sin(time*6+e.phase)*4);ctx.stroke();
+    const body=ctx.createLinearGradient(-15,-15,15,16);body.addColorStop(0,e.boss?'#82766b':'#77836c');body.addColorStop(1,'#29342d');ctx.fillStyle=body;ctx.fillRect(-13,-16,26,32);
+    ctx.fillStyle='#5a211e';ctx.fillRect(-9,-7,18,4);
+    ctx.fillStyle='#89927a';ctx.beginPath();ctx.arc(0,-24,11,0,7);ctx.fill();ctx.fillStyle='#1b1010';ctx.fillRect(-7,-26,14,4);ctx.fillStyle='#ff433a';ctx.fillRect(-6,-25,3,2);ctx.fillRect(3,-25,3,2);
+    ctx.restore();
+    if(e.hit>0){ctx.fillStyle='#ff322f';ctx.fillRect(x-18*s,y-47*s,36*s,3*s);ctx.fillStyle='#8e1419';ctx.fillRect(x-18*s,y-47*s,36*s*clamp(e.hp/e.max,0,1),3*s)}
+  }
+  function drawPlayer(){
+    const x=W*.5+px*9,y=H*.77,run=started&&!paused?Math.sin(time*12)*7:0;
+    ctx.save();ctx.translate(x,y);
+    ctx.fillStyle='#03050899';ctx.beginPath();ctx.ellipse(0,25,40,13,0,0,7);ctx.fill();
+    ctx.strokeStyle='#18212a';ctx.lineWidth=15;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,5);ctx.lineTo(-16+run,31);ctx.moveTo(12,5);ctx.lineTo(16-run,31);ctx.stroke();
+    ctx.fillStyle='#35454b';ctx.beginPath();ctx.moveTo(-22,-40);ctx.lineTo(-17,-9);ctx.lineTo(17,-9);ctx.lineTo(22,-40);ctx.lineTo(12,-53);ctx.lineTo(-12,-53);ctx.fill();
+    ctx.fillStyle='#111a20';ctx.fillRect(-24,-44,10,26);ctx.fillRect(14,-44,10,26);
+    ctx.fillStyle='#252e34';ctx.fillRect(-10,-65,20,15);ctx.fillStyle='#b28b64';ctx.beginPath();ctx.arc(0,-73,12,0,7);ctx.fill();
+    ctx.fillStyle='#0e1519';ctx.fillRect(-13,-83,26,7);ctx.fillStyle='#d8c89a';ctx.fillRect(-9,-70,18,3);
+    // rifle
+    ctx.strokeStyle='#10161b';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(9,-38);ctx.lineTo(47,-59);ctx.stroke();ctx.strokeStyle='#8b989b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(22,-46);ctx.lineTo(53,-63);ctx.stroke();
+    ctx.restore();
+  }
+  function minimap(){if(!mapctx)return;const w=map.width,h=map.height;mapctx.clearRect(0,0,w,h);mapctx.fillStyle='#08131c';mapctx.fillRect(0,0,w,h);mapctx.fillStyle='#243342';for(let i=0;i<12;i++)mapctx.fillRect((i*47)%w,(i*31)%h,23,17);mapctx.fillStyle='#ff4e45';for(const e of enemies.filter(e=>e.hp>0)){mapctx.beginPath();mapctx.arc(w/2+e.x*3,h/2-e.z*2,4,0,7);mapctx.fill()}mapctx.fillStyle='#43ff9b';mapctx.beginPath();mapctx.arc(w/2,h*.76,7,0,7);mapctx.fill()}
+  function draw(dt){
+    if(!ctx||!W||!H)return;ctx.clearRect(0,0,W,H);background(dt);
+    for(const e of enemies.filter(e=>e.hp>0).sort((a,b)=>b.z-a.z))drawZombie(e);
+    drawPlayer();
+    // muzzle flash
+    if(fire&&started){ctx.fillStyle='#ffcf6a';ctx.beginPath();ctx.arc(W*.56,H*.68,rand(4,10),0,7);ctx.fill()}
+    for(const p of particles){const x=W/2+(p.x-px)*18,y=H*.31+470/(p.z+5)*.72;ctx.fillStyle='#ff8a56';ctx.fillRect(x,y,3,3)}
+    minimap();
+    if(!started){ctx.fillStyle='#ffffff0b';ctx.fillRect(0,0,W,H)}
+  }
+  function loop(ts){if(!activated)return;const dt=Math.min((ts-last)/1000||0,.04);last=ts;if(started&&!paused&&!ended){time+=dt;if(keys.ArrowLeft||keys.KeyA)move.x=-1;if(keys.ArrowRight||keys.KeyD)move.x=1;if(keys.ArrowUp||keys.KeyW)move.y=-1;if(keys.ArrowDown||keys.KeyS)move.y=1;px=clamp(px+move.x*dt*4.8,-13,13);if(fire)shoot();
+    if(reloadAt&&time>=reloadAt){const cap=weapon?6:30,take=Math.min(cap-ammo,reserve);ammo+=take;reserve-=take;reloadAt=0;updateHud()}
+    let alive=0;for(const e of enemies){if(e.hp<=0)continue;alive++;e.z-=e.speed*dt;e.x+=clamp(px-e.x,-1,1)*dt*.9;e.phase+=dt*3;if(e.hit>0)e.hit-=dt;if(e.z<2.3){if(time-(e.lastHit||0)>.9){e.lastHit=time;if(armor>0){armor=Math.max(0,armor-8)}else hp-=8;updateHud();if(hp<=0)end(false)}}}
+    enemies=enemies.filter(e=>e.hp>0||e.z>0);
+    for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.z+=p.vz*dt}particles=particles.filter(p=>p.life>0);
+    spawnDelay-=dt;if(alive===0&&spawnDelay<=0){if(wave<3){wave++;spawnDelay=3;toast('WAVE '+wave+' INCOMING');spawn(wave===2?13:12,wave===3)}else end(true)}
+    if(spawnDelay>0&&!enemies.length&&spawnDelay<.2){spawn(wave===2?13:12,wave===3)}
+    updateHud();
+  }draw(dt);raf=requestAnimationFrame(loop)}
+  // Wait for the 3D module. If its CDN import or GPU setup fails, use a self-contained Canvas 2D game.
+  window.__ashfallStartFallback=startFallback;
+  window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT'&&e.target.type==='module')startFallback('3D module download failed')},true);
+  window.addEventListener('unhandledrejection',e=>{if(!window.__ashfall3DReady)startFallback(e.reason||'3D module failed')});
+  setTimeout(()=>{if(!window.__ashfall3DReady)startFallback('3D engine did not become ready in time')},9000);
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { USDLoader } from 'three/addons/loaders/USDLoader.js';
+// USDZ loading disabled in the r162 WebGL1-compatible build; originals will be converted in a later asset pass.
 
 const $=id=>document.getElementById(id);const setLoad=(v,t)=>{$('loadfill').style.width=v+'%';$('loadtext').textContent=t};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const rand=(a,b)=>a+Math.random()*(b-a);const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -47,7 +169,7 @@ function makeCylinder(parent,r1,r2,h,x,y,z,m,segments=12){const o=mesh(new THREE
 function init(){
  setLoad(15,'Initializing 3D renderer…');scene=new THREE.Scene();scene.background=new THREE.Color(0x101a24);scene.fog=new THREE.FogExp2(0x18232b,.018);
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,7,11);
- const glCanvas=document.createElement('canvas');const glAttrs={alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false};const gl=glCanvas.getContext('webgl2',glAttrs);if(!gl){const probe=document.createElement('canvas');const webgl1=!!(probe.getContext('webgl',glAttrs)||probe.getContext('experimental-webgl',glAttrs));throw new Error(webgl1?'WEBGL2_REQUIRED':'WEBGL2_UNAVAILABLE')}renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:gl,antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('game').appendChild(renderer.domElement);
+ const glCanvas=document.createElement('canvas');const glAttrs={alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false};const gl=glCanvas.getContext('webgl2',glAttrs)||glCanvas.getContext('webgl',glAttrs)||glCanvas.getContext('experimental-webgl',glAttrs);if(!gl)throw new Error('NO_WEBGL_CONTEXT');renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:gl,antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('game').appendChild(renderer.domElement);
  clock=new THREE.Clock();world=new THREE.Group();scene.add(world);
  scene.add(new THREE.HemisphereLight(0x9fb8d0,0x282018,2.0));const moon=new THREE.DirectionalLight(0x8cb7ef,2.2);moon.position.set(-15,25,10);moon.castShadow=true;moon.shadow.mapSize.set(512,512);moon.shadow.camera.left=-35;moon.shadow.camera.right=35;moon.shadow.camera.top=35;moon.shadow.camera.bottom=-35;scene.add(moon);
  const warm=new THREE.PointLight(0xff7d32,90,28,2);warm.position.set(7,5,-9);scene.add(warm);const cyan=new THREE.PointLight(0x31a9db,32,22,2);cyan.position.set(-12,3,10);scene.add(cyan);
@@ -94,7 +216,7 @@ function makeHuman(isZombie=false,scale=1,boss=false){
 function bloodMat(){return mat(0x351419)}const metalMat=mat(0x69777d,.45,.65);
 function spawnEnemy(type='walker',boss=false){const scale=boss?1.72:type==='crawler'?.7:type==='brute'?1.22:1;let rig=makeHuman(true,scale,boss);const e=new THREE.Group();if(boss&&window.__ashfallBossAsset){const model=window.__ashfallBossAsset.clone(true);const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);model.scale.setScalar(3.3/Math.max(size.y,.001));e.add(model);rig={root:model,body:model,head:model,armL:new THREE.Group(),armR:new THREE.Group(),thighL:new THREE.Group(),thighR:new THREE.Group(),shinL:new THREE.Group(),shinR:new THREE.Group(),boss:true,phase:rand(0,7),external:true};}else e.add(rig.root);world.add(e);const angle=rand(0,Math.PI*2),dist=rand(17,29);e.position.set(clamp(player.position.x+Math.sin(angle)*dist,-22,22),0,clamp(player.position.z+Math.cos(angle)*dist,-40,40));e.rotation.y=rand(0,Math.PI*2);e.userData={rig,hp:boss?550:type==='brute'?160:70,maxHp:boss?550:type==='brute'?160:70,speed:boss?1.45:type==='brute'?1.7:rand(2.1,2.8),attack:boss?23:type==='brute'?13:8,range:boss?2.5:1.65,cool:rand(.2,1),type,boss,dead:false,phase:rand(0,7)};enemies.push(e);return e}
 function spawnWave(){waveTotal=wave===1?12:wave===2?16:18;for(let i=0;i<waveTotal;i++)spawnEnemy(wave===2&&i%6===0?'brute':'walker');if(wave===3){spawnEnemy('brute',true);for(let i=0;i<12;i++)spawnEnemy(i%4===0?'brute':'walker')}}
-async function loadOptionalModels(){loader=new USDLoader();const optional=[{file:'assets/models/Bloodthirsty_Zombie_Monster.usdz',kind:'boss'},{file:'assets/models/Zombie_dog.usdz',kind:'dog'}];for(const item of optional){try{const obj=await loader.loadAsync(item.file);obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});const box=new THREE.Box3().setFromObject(obj);const size=box.getSize(new THREE.Vector3());obj.userData.fitHeight=size.y;obj.userData.center=box.getCenter(new THREE.Vector3());if(item.kind==='boss')window.__ashfallBossAsset=obj;else window.__ashfallDogAsset=obj;console.info('Loaded optional USDZ asset:',item.file)}catch(err){console.info('Optional USDZ not present yet; procedural mesh stays active:',item.file)}}}
+async function loadOptionalModels(){return;}
 function bindUI(){
  $('start').onclick=()=>{if(!started){started=true;$('menu').classList.remove('show');$('hud').style.display='block';spawnWave();toast('SECTOR 07 — HOSTILES INBOUND')}else resumeGame()};$('pause').onclick=pauseGame;$('resume').onclick=resumeGame;$('restart').onclick=()=>location.reload();$('again').onclick=()=>location.reload();$('fire').addEventListener('pointerdown',e=>{e.preventDefault();fireHeld=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('fire').addEventListener(ev,()=>fireHeld=false));$('reload').onclick=reloadWeapon;$('dodge').onclick=dodge;$('grenade').onclick=throwGrenade;$('weapon0').onclick=()=>switchWeapon(0);$('weapon1').onclick=()=>switchWeapon(1);
  const pad=$('movePad'),stick=$('moveStick');let active=null;function padMove(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.35,len=Math.hypot(dx,dy)||1;move.x=clamp(dx/Math.max(max,len),-1,1);move.y=clamp(dy/Math.max(max,len),-1,1);stick.style.left=`calc(50% + ${move.x*max}px)`;stick.style.top=`calc(50% + ${move.y*max}px)`}pad.addEventListener('pointerdown',e=>{active=e.pointerId;pad.setPointerCapture(active);padMove(e)});pad.addEventListener('pointermove',e=>{if(e.pointerId===active)padMove(e)});function padEnd(e){if(e.pointerId===active){active=null;move.x=move.y=0;stick.style.left='50%';stick.style.top='50%'}}pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
@@ -123,6 +245,6 @@ function updateCamera(dt){const desired=vec(player.position.x+Math.sin(yaw)*8.5,
 function finish(win){if(ended)return;ended=true;fireHeld=false;$('endScreen').classList.add('show');$('endEyebrow').textContent=win?'SECTOR CLEARED':'SIGNAL LOST';$('endTitle').innerHTML=win?'MISSION <span>COMPLETE</span>':'YOU WERE <span>OVERRUN</span>';$('endCopy').textContent=win?'The quarantine line is holding — for now. The last signal has been transmitted.':'The infected overwhelmed your position. Refit your gear and try another run.';$('finalKills').textContent=kills;$('finalCredits').textContent=credits;$('finalLevel').textContent=level}
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!ended){gameTime+=dt;if(fireHeld)shoot();if(gameTime>=reloadUntil&&reloadUntil>0){const cap=weapon===0?30:6,need=cap-ammo[weapon],take=Math.min(need,reserve[weapon]);ammo[weapon]+=take;reserve[weapon]-=take;reloadUntil=0;updateHUD()}updatePlayer(dt);updateEnemies(dt);updateCamera(dt);if(Math.floor(gameTime*3)!==Math.floor((gameTime-dt)*3))updateMinimap();if(Math.floor(gameTime)!==Math.floor(gameTime-dt))updateHUD();for(const t of [...tracers]){t.life-=dt;if(t.life<=0){scene.remove(t.obj);t.obj.geometry.dispose();t.obj.material.dispose();tracers=tracers.filter(x=>x!==t)}}for(const e of effects){e.life-=dt;e.obj.scale.multiplyScalar(1+dt*5);e.obj.material.opacity=Math.max(0,e.life/e.max)}effects=effects.filter(e=>e.life>0)}renderer.render(scene,camera)}
 function resize(){if(!renderer||!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))}addEventListener('resize',resize);
-try{init()}catch(err){console.error('ASHFALL graphics initialization failed:',err);$('loadfill').style.width='100%';$('loadtext').textContent=err?.message==='WEBGL2_REQUIRED'?'المتصفح يدعم WebGL 1 فقط؛ اللعبة تحتاج WebGL 2. افتحها بمتصفح Chrome أو Firefox حديث.':'تعذر إنشاء WebGL 2. أغلق التبويبات الأخرى، ثم افتح اللعبة مجددًا بمتصفح حديث.';$('loadtext').style.color='#ff7777';const help=document.createElement('button');help.textContent='إعادة المحاولة';help.style.cssText='margin-top:16px;padding:12px 24px;border-radius:8px;border:1px solid #ffd36a;background:#d87a17;color:#140d04;font-weight:900;font-size:15px';help.onclick=()=>location.reload();$('loading').appendChild(help)}
+try{init()}catch(err){console.error('ASHFALL 3D initialization failed:',err);if(window.__ashfallStartFallback)window.__ashfallStartFallback(err);else $('loadtext').textContent='جارٍ تشغيل وضع التوافق الآمن…'}
 </script>
 </body></html>
