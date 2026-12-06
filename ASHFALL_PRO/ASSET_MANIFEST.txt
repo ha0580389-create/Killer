@@ -1,0 +1,4 @@
+ASHFALL PRO — 27 original USDZ assets extracted from the supplied archive.
+
+Connected to gameplay: Modern_Tactical_Soldier, Zombie_Scream, Animated_Injured_Zombie_Crawling_Loop, Zombie_dog, Bloodthirsty_Zombie_Monster, Zombie_Hospital.
+Included for next integration: remaining soldier, weapon, room, school, garage and warehouse models.
