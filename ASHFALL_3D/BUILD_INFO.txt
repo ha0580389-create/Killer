@@ -1,0 +1,6 @@
+ASHFALL 3D mobile compatibility update
+- WebGL2 context created with low-power attributes.
+- Mobile pixel ratio capped to 1.2.
+- Antialiasing disabled to reduce GPU load.
+- Shadow map reduced to 512.
+- Clear Arabic diagnostics and retry button included.
